@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wonygism 💘 — Quiz</title>
+<style>
+  :root{
+    --milk-50:#fffdf8; --milk-100:#fdf8ef; --milk-200:#f7eddc;
+    --milk-300:#eeddc2; --milk-400:#e3c9a4;
+    --rose-400:#e8a4b8; --rose-500:#d67f99; --rose-600:#b95f7e;
+    --ink:#4a3a30; --ink-soft:#8a7666;
+    --gold:#c9a35c;
+    --shadow-soft:0 18px 36px rgba(180,150,110,.18), 0 8px 16px rgba(180,150,110,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Georgia','Segoe UI',serif;
+    background:linear-gradient(160deg,var(--milk-50) 0%,var(--milk-100) 45%,var(--milk-200) 100%);
+    background-attachment:fixed;color:var(--ink);min-height:100vh;overflow-x:hidden;
+  }
+  .float{position:fixed;font-size:2rem;opacity:.35;pointer-events:none;z-index:0;
+    animation:floaty 7s ease-in-out infinite;filter:drop-shadow(3px 5px 4px rgba(180,150,110,.25));}
+  .f1{top:12%;left:6%;}.f2{top:68%;left:4%;animation-delay:1.3s;font-size:1.6rem;}
+  .f3{top:18%;right:6%;animation-delay:.7s;}.f4{top:78%;right:8%;animation-delay:2.1s;font-size:2.3rem;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-20px) rotate(7deg);}}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.85);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--milk-300);display:flex;align-items:center;justify-content:space-between;
+    padding:.8rem 2rem;box-shadow:0 4px 16px rgba(180,150,110,.10);gap:1rem;}
+  .logo{font-size:1.3rem;font-weight:700;letter-spacing:.5px;color:var(--rose-600);font-style:italic;}
+  nav a{display:inline-block;text-decoration:none;color:#fff;font-weight:600;font-size:.85rem;padding:.55rem 1.2rem;
+    border-radius:999px;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 4px 12px rgba(214,127,153,.35);transition:transform .2s;}
+  nav a:hover{transform:translateY(-2px);}
+
+  main{max-width:680px;margin:0 auto;padding:3rem 1.5rem 4rem;position:relative;z-index:1;}
+
+  .hero{text-align:center;margin-bottom:2rem;}
+  .hero h1{font-size:clamp(2.2rem,6vw,3rem);font-weight:700;font-style:italic;color:var(--rose-600);}
+  .hero p{margin-top:.7rem;color:var(--ink-soft);font-style:italic;}
+
+  .panel{
+    background:#fff;border:1px solid var(--milk-300);border-radius:26px;
+    box-shadow:var(--shadow-soft);padding:2.2rem;text-align:center;
+  }
+  .panel .big-ico{font-size:3rem;margin-bottom:.8rem;}
+  .panel h2{font-size:1.5rem;font-weight:700;color:var(--rose-600);font-style:italic;margin-bottom:.7rem;}
+  .panel p{color:var(--ink-soft);line-height:1.7;margin-bottom:1.4rem;}
+  .best-line{font-size:.85rem;color:var(--ink-soft);font-weight:600;margin-top:1rem;}
+
+  .cta{
+    display:inline-block;border:none;cursor:pointer;font:inherit;font-weight:700;font-size:1rem;
+    color:#fff;padding:.9rem 2rem;border-radius:999px;
+    background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 8px 20px rgba(214,127,153,.4);transition:transform .2s;
+  }
+  .cta:hover{transform:translateY(-2px);}
+  .cta.secondary{
+    background:#fff;color:var(--rose-600);border:1.5px solid var(--milk-300);box-shadow:none;font-size:.9rem;
+  }
+
+  /* quiz */
+  .progress-wrap{margin-bottom:1.6rem;}
+  .progress-label{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;
+    color:var(--ink-soft);margin-bottom:.5rem;letter-spacing:1px;}
+  .progress-bar{height:10px;border-radius:999px;background:var(--milk-200);overflow:hidden;}
+  .progress-fill{height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--rose-400),var(--rose-600));transition:width .4s ease;}
+
+  .question-text{font-size:1.25rem;font-style:italic;line-height:1.6;color:var(--ink);margin-bottom:1.6rem;}
+  .options{display:flex;flex-direction:column;gap:.8rem;text-align:left;}
+  .option{
+    font:inherit;font-size:.98rem;color:var(--ink);cursor:pointer;text-align:left;
+    background:var(--milk-50);border:1.5px solid var(--milk-300);border-radius:16px;
+    padding:1rem 1.2rem;line-height:1.5;transition:transform .15s, border-color .15s, background .15s;
+  }
+  .option:hover{transform:translateY(-2px);border-color:var(--rose-400);background:#fff;}
+  .option:active{transform:scale(.99);}
+  .option .letter{
+    display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;margin-right:.7rem;
+    border-radius:50%;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    color:#fff;font-size:.8rem;font-weight:700;
+  }
+
+  /* result */
+  .result-percent{
+    font-size:clamp(3.4rem,12vw,5rem);font-weight:700;color:var(--rose-500);line-height:1;
+  }
+  .result-title{font-size:1.35rem;font-style:italic;font-weight:700;color:var(--ink);margin:.8rem 0 1.2rem;}
+  .result-quote{font-size:.95rem;color:var(--ink-soft);font-style:italic;line-height:1.7;margin-bottom:1.6rem;}
+  #resultCard{
+    width:100%;max-width:420px;border-radius:22px;box-shadow:var(--shadow-soft);
+    border:1px solid var(--milk-300);display:block;margin:0 auto 1.4rem;
+  }
+  .result-actions{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;}
+
+  footer{text-align:center;padding:2rem;color:var(--ink-soft);font-weight:600;
+    border-top:1px solid var(--milk-300);margin-top:3rem;}
+  footer a{color:var(--rose-600);}
+
+  [hidden]{display:none!important;}
+  @media(max-width:600px){
+    nav{padding:.7rem 1rem;}
+    main{padding:2rem 1rem 3rem;}
+    .panel{padding:1.5rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="float f1">💘</div>
+<div class="float f2">✨</div>
+<div class="float f3">🥛</div>
+<div class="float f4">👑</div>
+
+<nav>
+  <div class="logo">wonygism · quiz 💘</div>
+  <a href="index.html">← Back to the site</a>
+</nav>
+
+<main>
+  <section class="hero">
+    <h1>The Wonygist Quiz</h1>
+    <p>20 questions · one honest answer at a time ✨</p>
+  </section>
+
+  <!-- INTRO -->
+  <section class="panel" id="introScreen">
+    <div class="big-ico">💘</div>
+    <h2>How much of a Wonygist are you?</h2>
+    <p>
+      Answer 20 cozy questions about your vibes, habits and K-pop soul.
+      At the end you'll get your personal <strong>Wonygist percentage</strong>,
+      a title and a pretty milk-style result card to keep or share 🥛
+    </p>
+    <button class="cta" id="startButton" type="button">Start the quiz ✨</button>
+    <div class="best-line" id="bestLine" hidden></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel" id="quizScreen" hidden>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressNum">Question 1 / 20</span>
+        <span>💘</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="optionsBox"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="panel" id="resultScreen" hidden>
+    <div class="result-percent" id="resultPercent">0%</div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-quote" id="resultQuote"></div>
+
+    <canvas id="resultCard" width="1080" height="1350" aria-label="Your Wonygism result card"></canvas>
+
+    <div class="result-actions">
+      <button class="cta" id="saveCardButton" type="button">Save my card 📥</button>
+      <button class="cta secondary" id="retakeButton" type="button">Retake 🔁</button>
+    </div>
+  </section>
+</main>
+
+<footer>made with 🥛 for fans · <a href="index.html">Wonygism</a></footer>
+
+<script>
+  // ================= WONYGIST QUIZ =================
+  // 20 questions · 3 options each · weights 1..3 · max score 60.
+
+  var QUESTIONS = [
+    { q: "It's Saturday morning. You…",
+      a: ["Sleep until noon, obviously", "Skincare, playlist, slow breakfast", "Journaling with a matcha, planning the week like a main character"] },
+    { q: "Pick your favorite kind of content:",
+      a: ["Chaos compilations", "Dance practices and stage cams", "Aesthetic vlogs with perfect transitions"] },
+    { q: "Pick a color:",
+      a: ["Black, always black", "Soft pink", "Milk white with gold accents"] },
+    { q: "A new IVE teaser just dropped. You…",
+      a: ["See it later in the feed", "Watch it twice", "Screenshot, set as wallpaper, analyze frame by frame"] },
+    { q: "Your dream job is…",
+      a: ["Something calm and stable", "Something creative", "Idol / MC / global superstar, obviously"] },
+    { q: "You had a bad day. Your move?",
+      a: ["Stay in bed and wait for it to pass", "Comfort food + comfort show", "Lucky Vicky: find the one good sign hidden in it"] },
+    { q: "Pick a snack:",
+      a: ["Chips", "Strawberries", "Anything milk-flavored"] },
+    { q: "Your camera roll is…",
+      a: ["Pure chaos", "Memes and idol pics mixed", "Organized albums of aesthetic pics"] },
+    { q: "At a party you are…",
+      a: ["In the corner, on my phone", "Chatting with my friends", "Center of the dance floor"] },
+    { q: "Pick an idol vibe:",
+      a: ["Chill and a little 4D", "All-rounder", "Born to be center"] },
+    { q: "Your fashion style is…",
+      a: ["Comfy hoodie energy", "Cute casual", "Balletcore / old money"] },
+    { q: "Your music taste in one line:",
+      a: ["Whatever is on", "Pop hits", "K-pop, and my playlist is a masterpiece"] },
+    { q: "Someone says something mean to you. You…",
+      a: ["Cry a little", "Ignore it", "Kill them with confidence and a smile"] },
+    { q: "Your notes app is full of…",
+      a: ["Nothing, I never write", "Random thoughts", "Schedules, mantras and future plans"] },
+    { q: "Pick a season:",
+      a: ["Autumn, cozy and rainy", "Spring", "Cherry-blossom spring with a photoshoot"] },
+    { q: "Ideal date?",
+      a: ["Series marathon at home", "Café and a walk", "Picnic with a polaroid camera"] },
+    { q: "Your handwriting is…",
+      a: ["Beautiful chaos", "Neat-ish", "So aesthetic it should be a font"] },
+    { q: "How early are you to things?",
+      a: ["Always late, sorry", "Exactly on time", "10 minutes early with a coffee in hand"] },
+    { q: "Pick a Wonyoung moment:",
+      a: ["Her laugh", "Her MC moments", "The 'I'm the main character' energy — all of it"] },
+    { q: "Your life motto:",
+      a: ["Go with the flow", "Work hard in silence", "Lucky Vicky: everything happens FOR me"] }
+  ];
+
+  var TITLES = [
+    { min: 90, title: "Certified Wonygist 👑", sub: "Lucky Vicky Legend",
+      quote: "The milk bows to you. You don't chase the main character life — it follows you around like a golden retriever. Please teach a masterclass." },
+    { min: 75, title: "True Wonygist 💫", sub: "Main Character Energy",
+      quote: "Sparkles follow you even when you don't notice. Your playlist is dangerous, your confidence is rising, and the universe is clearly a fan." },
+    { min: 55, title: "Soft Wonygist 🥛", sub: "Quiet Sparkle",
+      quote: "You glow gently — the kind of light that makes rooms warmer. A little more lucky-vicky thinking and you're unstoppable." },
+    { min: 35, title: "Wonygist in Training 🌱", sub: "Milk Apprentice",
+      quote: "The milk has chosen you, but you're still learning to stir it. One aesthetic sunrise pic at a time — you'll get there." },
+    { min: 0,  title: "Baby Wonygist 🍼", sub: "The Milk Just Found You",
+      quote: "Every legend starts somewhere! Welcome to the softest fandom in the world — your first ritual: find one tiny good sign today ✨" }
+  ];
+
+  var MAX_SCORE = QUESTIONS.length * 3;
+  var STORAGE_KEY = "wonygism_quiz_v1";
+
+  // ---------- elements ----------
+  var introScreen = document.getElementById("introScreen");
+  var quizScreen = document.getElementById("quizScreen");
+  var resultScreen = document.getElementById("resultScreen");
+  var startButton = document.getElementById("startButton");
+  var retakeButton = document.getElementById("retakeButton");
+  var saveCardButton = document.getElementById("saveCardButton");
+  var progressNum = document.getElementById("progressNum");
+  var progressFill = document.getElementById("progressFill");
+  var questionText = document.getElementById("questionText");
+  var optionsBox = document.getElementById("optionsBox");
+  var bestLine = document.getElementById("bestLine");
+  var resultPercent = document.getElementById("resultPercent");
+  var resultTitle = document.getElementById("resultTitle");
+  var resultQuote = document.getElementById("resultQuote");
+  var canvas = document.getElementById("resultCard");
+
+  var current = 0;
+  var score = 0;
+
+  // ---------- storage ----------
+  function loadBest() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { return null; }
+  }
+  function saveBest(result) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(result)); } catch (e) {}
+  }
+  function showBest() {
+    var best = loadBest();
+    if (best && best.percent != null) {
+      bestLine.hidden = false;
+      bestLine.textContent = "Your best result so far: " + best.percent + "% · " + best.title + " " + best.sub;
+    }
+  }
+
+  // ---------- flow ----------
+  function startQuiz() {
+    current = 0;
+    score = 0;
+    introScreen.hidden = true;
+    resultScreen.hidden = true;
+    quizScreen.hidden = false;
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    var item = QUESTIONS[current];
+    progressNum.textContent = "Question " + (current + 1) + " / " + QUESTIONS.length;
+    progressFill.style.width = (current / QUESTIONS.length * 100) + "%";
+    questionText.textContent = item.q;
+    optionsBox.replaceChildren();
+
+    item.a.forEach(function (optionText, index) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option";
+      var letter = document.createElement("span");
+      letter.className = "letter";
+      letter.textContent = "ABC"[index];
+      btn.appendChild(letter);
+      btn.appendChild(document.createTextNode(optionText));
+      btn.addEventListener("click", function () {
+        score += index + 1; // weight 1..3
+        current++;
+        if (current < QUESTIONS.length) {
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      });
+      optionsBox.appendChild(btn);
+    });
+  }
+
+  function titleFor(percent) {
+    for (var i = 0; i < TITLES.length; i++) {
+      if (percent >= TITLES[i].min) return TITLES[i];
+    }
+    return TITLES[TITLES.length - 1];
+  }
+
+  function finishQuiz() {
+    quizScreen.hidden = true;
+    resultScreen.hidden = false;
+    progressFill.style.width = "100%";
+
+    var percent = Math.round(score / MAX_SCORE * 100);
+    var t = titleFor(percent);
+
+    resultQuote.textContent = t.quote;
+    drawCard(percent, t);
+
+    var result = { percent: percent, title: t.title, sub: t.sub, date: new Date().toISOString() };
+    var best = loadBest();
+    if (!best || percent > best.percent) saveBest(result);
+
+    // animated counter
+    var start = null;
+    function animate(ts) {
+      if (!start) start = ts;
+      var progress = Math.min(1, (ts - start) / 1100);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      resultPercent.textContent = Math.round(eased * percent) + "%";
+      if (progress < 1) requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  }
+
+  // ---------- result card (canvas) ----------
+  function drawCard(percent, t) {
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+
+    // milky gradient background
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#fffdf8");
+    bg.addColorStop(0.45, "#fdf8ef");
+    bg.addColorStop(1, "#f7eddc");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // soft rose glow
+    var glow = ctx.createRadialGradient(W / 2, H * 0.36, 40, W / 2, H * 0.36, 460);
+    glow.addColorStop(0, "rgba(232,164,184,.35)");
+    glow.addColorStop(1, "rgba(232,164,184,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // border
+    ctx.strokeStyle = "#eeddc2";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(30, 30, W - 60, H - 60);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#8a7666";
+    ctx.font = "italic 34px Georgia, serif";
+    ctx.fillText("wonygism · the wonygist quiz", W / 2, 150);
+
+    // sparkles
+    ctx.fillStyle = "#c9a35c";
+    ctx.font = "44px Georgia, serif";
+    ctx.fillText("✦  ✦  ✦", W / 2, 230);
+
+    // percent
+    ctx.fillStyle = "#d67f99";
+    ctx.font = "bold 300px Georgia, serif";
+    ctx.fillText(percent + "%", W / 2, H * 0.44);
+
+    ctx.fillStyle = "#4a3a30";
+    ctx.font = "bold 84px Georgia, serif";
+    ctx.fillText(t.title, W / 2, H * 0.58);
+
+    ctx.fillStyle = "#b95f7e";
+    ctx.font = "italic 58px Georgia, serif";
+    ctx.fillText(t.sub, W / 2, H * 0.66);
+
+    // date
+    var dateText = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    ctx.fillStyle = "#8a7666";
+    ctx.font = "38px Georgia, serif";
+    ctx.fillText("certified on " + dateText, W / 2, H * 0.76);
+
+    // footer
+    ctx.fillStyle = "#c9a35c";
+    ctx.font = "44px Georgia, serif";
+    ctx.fillText("🥛", W / 2, H * 0.85);
+    ctx.fillStyle = "#8a7666";
+    ctx.font = "italic 36px Georgia, serif";
+    ctx.fillText("made with 🥛 for fans · wonygism", W / 2, H - 90);
+  }
+
+  // ---------- events ----------
+  startButton.addEventListener("click", startQuiz);
+  retakeButton.addEventListener("click", startQuiz);
+  saveCardButton.addEventListener("click", function () {
+    var link = document.createElement("a");
+    link.download = "wonygism-result.png";
+    link.href = canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  });
+
+  showBest();
+</script>
+
+</body>
+</html>
