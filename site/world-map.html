@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wonygism 🗺️ — World Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --milk-50:#fffdf8; --milk-100:#fdf8ef; --milk-200:#f7eddc;
+    --milk-300:#eeddc2; --milk-400:#e3c9a4;
+    --rose-400:#e8a4b8; --rose-500:#d67f99; --rose-600:#b95f7e;
+    --ink:#4a3a30; --ink-soft:#8a7666;
+    --gold:#c9a35c;
+    --shadow-soft:0 18px 36px rgba(180,150,110,.18), 0 8px 16px rgba(180,150,110,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Georgia','Segoe UI',serif;
+    background:linear-gradient(160deg,var(--milk-50) 0%,var(--milk-100) 45%,var(--milk-200) 100%);
+    background-attachment:fixed;color:var(--ink);min-height:100vh;overflow-x:hidden;
+  }
+  .float{position:fixed;font-size:2rem;opacity:.35;pointer-events:none;z-index:0;
+    animation:floaty 7s ease-in-out infinite;filter:drop-shadow(3px 5px 4px rgba(180,150,110,.25));}
+  .f1{top:12%;left:6%;}.f2{top:68%;left:4%;animation-delay:1.3s;font-size:1.6rem;}
+  .f3{top:18%;right:6%;animation-delay:.7s;}.f4{top:78%;right:8%;animation-delay:2.1s;font-size:2.3rem;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-20px) rotate(7deg);}}
+
+  nav{position:sticky;top:0;z-index:1000;background:rgba(255,253,248,.85);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--milk-300);display:flex;align-items:center;justify-content:space-between;
+    padding:.8rem 2rem;box-shadow:0 4px 16px rgba(180,150,110,.10);gap:1rem;}
+  .logo{font-size:1.3rem;font-weight:700;letter-spacing:.5px;color:var(--rose-600);font-style:italic;}
+  nav a{display:inline-block;text-decoration:none;color:#fff;font-weight:600;font-size:.85rem;padding:.55rem 1.2rem;
+    border-radius:999px;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 4px 12px rgba(214,127,153,.35);transition:transform .2s;}
+  nav a:hover{transform:translateY(-2px);}
+
+  main{max-width:860px;margin:0 auto;padding:3rem 1.5rem 4rem;position:relative;z-index:1;}
+
+  .hero{text-align:center;margin-bottom:2rem;}
+  .hero h1{font-size:clamp(2.2rem,6vw,3rem);font-weight:700;font-style:italic;color:var(--rose-600);}
+  .hero p{margin-top:.7rem;color:var(--ink-soft);font-style:italic;}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.2rem;margin-bottom:2rem;}
+  .stat-card{
+    background:#fff;border:1px solid var(--milk-300);border-radius:20px;padding:1.4rem;
+    box-shadow:var(--shadow-soft);text-align:center;
+  }
+  .stat-num{font-size:2.4rem;font-weight:700;color:var(--rose-500);line-height:1.1;}
+  .stat-label{font-size:.78rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:2px;margin-top:.4rem;font-weight:700;}
+
+  /* milestone banner */
+  .milestone{
+    background:linear-gradient(135deg,var(--milk-100),var(--milk-200));
+    border:1px solid var(--milk-300);border-radius:18px;padding:1rem 1.4rem;
+    text-align:center;font-weight:700;color:var(--rose-600);font-style:italic;
+    box-shadow:var(--shadow-soft);margin-bottom:1.4rem;animation:bannerIn .6s ease-out;
+  }
+  @keyframes bannerIn{from{transform:scale(.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+  /* top cities */
+  .top-item{display:flex;align-items:center;gap:.8rem;background:var(--milk-50);
+    border:1px solid var(--milk-300);border-radius:14px;padding:.75rem 1.1rem;}
+  .top-rank{font-size:1.3rem;flex:0 0 auto;}
+  .top-city{font-weight:700;color:var(--rose-600);flex:1 1 auto;}
+  .top-count{font-size:.85rem;font-weight:700;color:var(--ink-soft);background:#fff;
+    border:1px solid var(--milk-300);border-radius:999px;padding:.2rem .7rem;}
+  .top-bar{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--rose-400),var(--rose-500));
+    margin-top:.35rem;transition:width .8s ease;}
+
+  /* map card */
+  .map-card{
+    background:#fff;border:1px solid var(--milk-300);border-radius:26px;
+    box-shadow:var(--shadow-soft);overflow:hidden;margin-bottom:2rem;
+  }
+  #map{height:400px;width:100%;background:var(--milk-100);}
+  .map-hint{
+    text-align:center;padding:.9rem 1.2rem;font-size:.88rem;font-weight:600;color:var(--ink-soft);
+    background:var(--milk-50);border-top:1px solid var(--milk-300);
+  }
+  .wony-pin{
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;filter:drop-shadow(2px 3px 3px rgba(180,150,110,.4));
+  }
+  .own-pin{font-size:26px;animation:pinPop .5s ease-out;}
+  @keyframes pinPop{from{transform:scale(0);}70%{transform:scale(1.4);}to{transform:scale(1);}}
+  .leaflet-popup-content-wrapper{border-radius:16px;font-family:'Georgia',serif;color:var(--ink);}
+  .leaflet-popup-content b{color:var(--rose-600);}
+
+  /* form */
+  .panel{
+    background:#fff;border:1px solid var(--milk-300);border-radius:26px;
+    box-shadow:var(--shadow-soft);padding:2rem;margin-bottom:2rem;
+  }
+  .panel h2{font-size:1.35rem;font-weight:700;color:var(--rose-600);font-style:italic;margin-bottom:1rem;text-align:center;}
+  label{display:block;font-size:.8rem;font-weight:700;color:var(--rose-600);text-transform:uppercase;
+    letter-spacing:1px;margin:.9rem 0 .35rem;}
+  input{
+    width:100%;padding:.85rem 1rem;border:1.5px solid var(--milk-300);border-radius:14px;
+    font:inherit;font-size:.95rem;background:var(--milk-50);color:var(--ink);outline:none;
+    transition:border .2s, box-shadow .2s;
+  }
+  input:focus{border-color:var(--rose-400);box-shadow:0 0 0 4px var(--milk-100);}
+  .hp-field{position:absolute;left:-9999px;opacity:0;}
+  .chosen-spot{font-size:.85rem;font-weight:600;color:var(--ink-soft);text-align:center;margin-top:.6rem;}
+  .cta{
+    display:inline-block;width:100%;margin-top:1.2rem;border:none;cursor:pointer;font:inherit;
+    font-weight:700;font-size:1rem;color:#fff;padding:.9rem 2rem;border-radius:999px;
+    background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 8px 20px rgba(214,127,153,.4);transition:transform .2s;
+  }
+  .cta:hover{transform:translateY(-2px);}
+  .cta:disabled{opacity:.6;cursor:wait;transform:none;}
+  .loc-btn{
+    display:block;margin:1rem auto 0;border:1.5px solid var(--milk-300);background:#fff;color:var(--rose-600);
+    font:inherit;font-size:.85rem;font-weight:600;padding:.55rem 1.2rem;border-radius:999px;cursor:pointer;
+  }
+  .loc-btn:hover{background:var(--milk-100);}
+  .status{text-align:center;margin-top:1rem;font-weight:700;font-size:.9rem;min-height:1.3rem;}
+  .status.ok{color:#15803d;}
+  .status.err{color:#b91c1c;}
+
+  /* recent list */
+  .recent-list{display:flex;flex-direction:column;gap:.7rem;}
+  .recent-item{
+    display:flex;justify-content:space-between;align-items:center;gap:.8rem;
+    background:var(--milk-50);border:1px solid var(--milk-300);border-radius:14px;padding:.8rem 1.1rem;
+  }
+  .recent-name{font-weight:700;color:var(--rose-600);}
+  .recent-city{font-size:.88rem;color:var(--ink-soft);}
+  .recent-date{font-size:.75rem;color:var(--ink-soft);white-space:nowrap;}
+
+  footer{text-align:center;padding:2rem;color:var(--ink-soft);font-weight:600;
+    border-top:1px solid var(--milk-300);margin-top:3rem;}
+  footer a{color:var(--rose-600);}
+
+  [hidden]{display:none!important;}
+  @media(max-width:600px){
+    nav{padding:.7rem 1rem;}
+    main{padding:2rem 1rem 3rem;}
+    #map{height:320px;}
+    .panel{padding:1.4rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="float f1">🗺️</div>
+<div class="float f2">✨</div>
+<div class="float f3">🩷</div>
+<div class="float f4">🌍</div>
+
+<nav>
+  <div class="logo">wonygism · world map 🗺️</div>
+  <a href="index.html">← Back to the site</a>
+</nav>
+
+<main>
+  <section class="hero">
+    <h1>Wonygism World Map</h1>
+    <p>Drop a heart where you are — let's see how far the milk has traveled 🥛✨</p>
+  </section>
+
+  <!-- MILESTONE BANNER -->
+  <div class="milestone" id="milestoneBanner" hidden></div>
+
+  <!-- LIVE COUNTERS -->
+  <section class="stats">
+    <div class="stat-card">
+      <div class="stat-num" id="statTotal">–</div>
+      <div class="stat-label">members on the map</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statCities">–</div>
+      <div class="stat-label">cities reached</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statFresh">–</div>
+      <div class="stat-label">hearts this week</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statKm">–</div>
+      <div class="stat-label">km of love to Seoul</div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="map-card">
+    <div id="map"></div>
+    <div class="map-hint">👆 Tap anywhere on the map to choose your spot, then fill in the form below</div>
+  </section>
+
+  <!-- ADD PIN -->
+  <section class="panel">
+    <h2>Join the map 🩷</h2>
+
+    <button class="loc-btn" id="locateButton" type="button">📍 Use my approximate location</button>
+
+    <form id="pinForm" novalidate>
+      <label for="pinName">Your fan name</label>
+      <input id="pinName" type="text" maxlength="60" placeholder="e.g. Milk Star" required>
+
+      <label for="pinCity">Your city or country</label>
+      <input id="pinCity" type="text" maxlength="80" placeholder="e.g. Lviv, Ukraine" required>
+
+      <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <button class="cta" type="submit" id="pinButton">Drop my pin 📍</button>
+      <div class="chosen-spot" id="chosenSpot">No spot chosen yet — tap the map 🗺️</div>
+      <div class="status" id="pinStatus" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- TOP CITIES -->
+  <section class="panel">
+    <h2>City leaderboard 🏆</h2>
+    <div class="recent-list" id="topCities"></div>
+  </section>
+
+  <!-- RECENT -->
+  <section class="panel">
+    <h2>Fresh hearts 💞</h2>
+    <div class="recent-list" id="recentList"></div>
+  </section>
+</main>
+
+<footer>made with 🥛 for fans · <a href="index.html">Wonygism</a> · map data © OpenStreetMap contributors</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // SUPABASE SETTINGS (Wonygism project)
+  var SUPABASE_URL = "https://wxvxdxgejmanbgqkrcfc.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4dnhkeGdlam1hbmJncWtyY2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODA3NTcsImV4cCI6MjExMjA1Njc1N30.Xoy5EdHeAjEEpjpukjFmOMLpJSQ7XlkstfFya-xExd4";
+
+  var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  // ---------- elements ----------
+  var statTotal = document.getElementById("statTotal");
+  var statCities = document.getElementById("statCities");
+  var statFresh = document.getElementById("statFresh");
+  var recentList = document.getElementById("recentList");
+  var pinForm = document.getElementById("pinForm");
+  var pinButton = document.getElementById("pinButton");
+  var pinStatus = document.getElementById("pinStatus");
+  var chosenSpot = document.getElementById("chosenSpot");
+  var locateButton = document.getElementById("locateButton");
+
+  var chosenLat = null;
+  var chosenLng = null;
+  var pendingMarker = null;
+  var firstLoadDone = false;
+
+  // ---------- fun extras ----------
+  var SEOUL = [37.5665, 126.9780]; // IVE home 🏙️
+  var MILESTONES = [10, 25, 50, 100, 250, 500];
+  var MEDALS = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
+
+  function distanceKm(lat1, lng1, lat2, lng2) {
+    function toRad(x) { return x * Math.PI / 180; }
+    var a = Math.sin(toRad(lat2 - lat1) / 2);
+    var b = Math.sin(toRad(lng2 - lng1) / 2);
+    var h = a * a + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * b * b;
+    return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+
+  function setStatus(text, type) {
+    pinStatus.textContent = text;
+    pinStatus.className = "status" + (type ? " " + type : "");
+  }
+
+  // ---------- map ----------
+  var map = L.map("map", { worldCopyJump: true, minZoom: 2 }).setView([28, 12], 2);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  function pinIcon(isOwn) {
+    return L.divIcon({
+      className: isOwn ? "wony-pin own-pin" : "wony-pin",
+      html: isOwn ? "💗" : "🩷",
+      iconSize: isOwn ? [30, 30] : [24, 24],
+      iconAnchor: isOwn ? [15, 15] : [12, 12]
+    });
+  }
+
+  var pinsLayer = L.layerGroup().addTo(map);
+
+  map.on("click", function (e) {
+    chosenLat = Math.round(e.latlng.lat * 10000) / 10000;
+    chosenLng = Math.round(e.latlng.lng * 10000) / 10000;
+    if (pendingMarker) pendingMarker.remove();
+    pendingMarker = L.marker([chosenLat, chosenLng], { icon: pinIcon(true) }).addTo(map);
+    chosenSpot.textContent = "Spot chosen: " + chosenLat + ", " + chosenLng + " — now fill in the form ⬇️";
+    setStatus("");
+  });
+
+  locateButton.addEventListener("click", function () {
+    if (!navigator.geolocation) {
+      setStatus("Geolocation is not supported on this device.", "err");
+      return;
+    }
+    setStatus("Finding you…");
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var lat = Math.round(pos.coords.latitude * 10000) / 10000;
+      var lng = Math.round(pos.coords.longitude * 10000) / 10000;
+      map.setView([lat, lng], 6);
+      map.fireEvent("click", { latlng: L.latLng(lat, lng) });
+      setStatus("Found you! Adjust if needed, then submit the form ⬇️", "ok");
+    }, function () {
+      setStatus("Could not get your location — just tap the map instead.", "err");
+    });
+  });
+
+  // ---------- load & render pins ----------
+  function renderPins(rows) {
+    pinsLayer.clearLayers();
+    recentList.replaceChildren();
+
+    var weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+    var fresh = 0;
+    var cityCounts = {};
+    var kmTotal = 0;
+    var latest = rows[0];
+    var myPinId = null;
+    try { myPinId = localStorage.getItem("wonygism_map_pin_id"); } catch (e) {}
+
+    rows.forEach(function (row) {
+      var cityKey = (row.city || "").toLowerCase().trim();
+      if (cityKey) {
+        if (!cityCounts[cityKey]) cityCounts[cityKey] = { n: 0, name: row.city };
+        cityCounts[cityKey].n++;
+      }
+      if (new Date(row.created_at).getTime() > weekAgo) fresh++;
+
+      var isOwn = myPinId && String(row.id) === String(myPinId);
+      var km = distanceKm(row.lat, row.lng, SEOUL[0], SEOUL[1]);
+      kmTotal += km;
+
+      var marker = L.marker([row.lat, row.lng], { icon: pinIcon(isOwn) });
+      marker.bindPopup(
+        "<b>🩷 " + escapeHtml(row.name) + "</b><br>" + escapeHtml(row.city) +
+        "<br><span style=\"color:#8a7666;font-size:12px;\">✈️ " +
+        Math.round(km).toLocaleString("en-US") + " km to Wonyoung</span>" +
+        (isOwn ? "<br><span style=\"color:#d67f99;font-size:12px;\">this is your pin 💗</span>" : "")
+      );
+      pinsLayer.addLayer(marker);
+    });
+
+    // recent list (first 8)
+    rows.slice(0, 8).forEach(function (row) {
+      var item = document.createElement("div");
+      item.className = "recent-item";
+
+      var left = document.createElement("div");
+      var name = document.createElement("div");
+      name.className = "recent-name";
+      name.textContent = "🩷 " + row.name;
+      var city = document.createElement("div");
+      city.className = "recent-city";
+      city.textContent = row.city;
+      left.appendChild(name);
+      left.appendChild(city);
+
+      var date = document.createElement("div");
+      date.className = "recent-date";
+      date.textContent = formatDate(row.created_at);
+
+      item.appendChild(left);
+      item.appendChild(date);
+      recentList.appendChild(item);
+    });
+
+    if (!rows.length) {
+      var empty = document.createElement("div");
+      empty.className = "recent-item";
+      empty.textContent = "No hearts yet — be the very first! 🥛";
+      recentList.appendChild(empty);
+    }
+
+    // city leaderboard (top 5)
+    var topList = document.getElementById("topCities");
+    topList.replaceChildren();
+    var topCities = Object.keys(cityCounts)
+      .sort(function (a, b) { return cityCounts[b].n - cityCounts[a].n; })
+      .slice(0, 5);
+    var maxCount = topCities.length ? cityCounts[topCities[0]].n : 0;
+
+    topCities.forEach(function (cityKey, i) {
+      var entry = cityCounts[cityKey];
+      var item = document.createElement("div");
+      item.className = "top-item";
+
+      var rank = document.createElement("div");
+      rank.className = "top-rank";
+      rank.textContent = MEDALS[i] || "💫";
+
+      var mid = document.createElement("div");
+      mid.style.flex = "1 1 auto";
+      var cityName = document.createElement("div");
+      cityName.className = "top-city";
+      cityName.textContent = entry.name;
+      var bar = document.createElement("div");
+      bar.className = "top-bar";
+      bar.style.width = Math.round((entry.n / maxCount) * 100) + "%";
+      mid.appendChild(cityName);
+      mid.appendChild(bar);
+
+      var count = document.createElement("div");
+      count.className = "top-count";
+      count.textContent = entry.n + (entry.n === 1 ? " heart" : " hearts");
+
+      item.appendChild(rank);
+      item.appendChild(mid);
+      item.appendChild(count);
+      topList.appendChild(item);
+    });
+
+    if (!topCities.length) {
+      var emptyTop = document.createElement("div");
+      emptyTop.className = "top-item";
+      emptyTop.textContent = "The leaderboard is waiting for its first city 🏁";
+      topList.appendChild(emptyTop);
+    }
+
+    statTotal.textContent = rows.length;
+    statCities.textContent = Object.keys(cityCounts).length;
+    statFresh.textContent = fresh;
+    statKm.textContent = Math.round(kmTotal).toLocaleString("en-US");
+
+    // milestone banner
+    var banner = document.getElementById("milestoneBanner");
+    var celebrated = 0;
+    try { celebrated = Number(localStorage.getItem("wonygism_milestone_done") || 0); } catch (e) {}
+    var unlocked = 0;
+    MILESTONES.forEach(function (m) { if (rows.length >= m && m > celebrated) unlocked = m; });
+    if (unlocked) {
+      banner.textContent = "🎉 Milestone unlocked: " + unlocked + " hearts on the map — the milk is spreading! 🥛✨";
+      banner.hidden = false;
+      try { localStorage.setItem("wonygism_milestone_done", String(unlocked)); } catch (e) {}
+    } else {
+      banner.hidden = true;
+    }
+
+    // fly to the newest pin only on the very first load (so polling never steals the view)
+    if (latest && !firstLoadDone) {
+      map.setView([latest.lat, latest.lng], Math.max(map.getZoom(), 3), { animate: true });
+    }
+    firstLoadDone = true;
+  }
+
+  function formatDate(value) {
+    if (!value) return "";
+    var d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "" : "🗓 " + d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  }
+
+  function escapeHtml(text) {
+    var div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+  }
+
+  async function loadPins() {
+    var query = client
+      .from("map_pins")
+      .select("id,name,city,lat,lng,created_at")
+      .order("created_at", { ascending: false })
+      .limit(500);
+
+    var data = null, error = null;
+    try {
+      var res = await query;
+      data = res.data; error = res.error;
+    } catch (e) {
+      error = e;
+    }
+
+    if (error) {
+      console.error(error);
+      statTotal.textContent = "–";
+      setStatus("Could not load the map. Did you run the map_pins SQL?", "err");
+      return;
+    }
+    renderPins(data || []);
+  }
+
+  // ---------- submit pin ----------
+  pinForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    var honeypot = pinForm.querySelector('[name="website"]').value.trim();
+    if (honeypot) return; // bot — silently ignore
+
+    var name = document.getElementById("pinName").value.trim();
+    var city = document.getElementById("pinCity").value.trim();
+
+    if (chosenLat === null || chosenLng === null) {
+      setStatus("First tap the map to choose your spot 🗺️", "err");
+      return;
+    }
+    if (!name || !city) {
+      setStatus("Please fill in your name and city.", "err");
+      return;
+    }
+
+    pinButton.disabled = true;
+    pinButton.textContent = "dropping…";
+
+    var result = null, error = null;
+    try {
+      var res = await client
+        .from("map_pins")
+        .insert({
+          name: name.slice(0, 60),
+          city: city.slice(0, 80),
+          lat: chosenLat,
+          lng: chosenLng
+        })
+        .select("id");
+      result = res.data; error = res.error;
+
+      if (result && result[0] && result[0].id) {
+        try { localStorage.setItem("wonygism_map_pin_id", String(result[0].id)); } catch (e) {}
+      }
+    } catch (err) {
+      error = err;
+    }
+
+    pinButton.disabled = false;
+    pinButton.textContent = "Drop my pin 📍";
+
+    if (error) {
+      console.error(error);
+      setStatus("Could not drop the pin: " + error.message, "err");
+      return;
+    }
+
+    try {
+      localStorage.setItem("wonygism_map_name", name);
+    } catch (e) {}
+
+    pinForm.reset();
+    if (pendingMarker) { pendingMarker.remove(); pendingMarker = null; }
+    chosenLat = null; chosenLng = null;
+    chosenSpot.textContent = "No spot chosen yet — tap the map 🗺️";
+    setStatus("Your heart is on the map! 🩷✨ You can tap it any time to see how far you are from Seoul ✈️", "ok");
+    await loadPins();
+  });
+
+  // remember the name for next time
+  try {
+    var savedName = localStorage.getItem("wonygism_map_name");
+    if (savedName) document.getElementById("pinName").value = savedName;
+  } catch (e) {}
+
+  // ---------- start + auto-refresh ----------
+  loadPins();
+  setInterval(loadPins, 25000); // counters stay fresh — new hearts appear by themselves
+</script>
+
+</body>
+</html>
