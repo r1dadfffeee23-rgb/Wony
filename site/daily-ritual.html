@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wonygism 🥛 — Daily Ritual</title>
+<style>
+  :root{
+    --milk-50:#fffdf8; --milk-100:#fdf8ef; --milk-200:#f7eddc;
+    --milk-300:#eeddc2; --milk-400:#e3c9a4;
+    --rose-400:#e8a4b8; --rose-500:#d67f99; --rose-600:#b95f7e;
+    --ink:#4a3a30; --ink-soft:#8a7666;
+    --gold:#c9a35c;
+    --shadow-soft:0 18px 36px rgba(180,150,110,.18), 0 8px 16px rgba(180,150,110,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Georgia','Segoe UI',serif;
+    background:linear-gradient(160deg,var(--milk-50) 0%,var(--milk-100) 45%,var(--milk-200) 100%);
+    background-attachment:fixed;color:var(--ink);min-height:100vh;overflow-x:hidden;
+  }
+  .float{position:fixed;font-size:2rem;opacity:.35;pointer-events:none;z-index:0;
+    animation:floaty 7s ease-in-out infinite;filter:drop-shadow(3px 5px 4px rgba(180,150,110,.25));}
+  .f1{top:12%;left:6%;}.f2{top:68%;left:4%;animation-delay:1.3s;font-size:1.6rem;}
+  .f3{top:18%;right:6%;animation-delay:.7s;}.f4{top:78%;right:8%;animation-delay:2.1s;font-size:2.3rem;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-20px) rotate(7deg);}}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.85);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--milk-300);display:flex;align-items:center;justify-content:space-between;
+    padding:.8rem 2rem;box-shadow:0 4px 16px rgba(180,150,110,.10);gap:1rem;}
+  .logo{font-size:1.3rem;font-weight:700;letter-spacing:.5px;color:var(--rose-600);font-style:italic;}
+  nav a{display:inline-block;text-decoration:none;color:#fff;font-weight:600;font-size:.85rem;padding:.55rem 1.2rem;
+    border-radius:999px;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 4px 12px rgba(214,127,153,.35);transition:transform .2s;}
+  nav a:hover{transform:translateY(-2px);}
+
+  main{max-width:680px;margin:0 auto;padding:3rem 1.5rem 4rem;position:relative;z-index:1;}
+
+  .hero{text-align:center;margin-bottom:2.5rem;}
+  .hero h1{font-size:clamp(2.2rem,6vw,3rem);font-weight:700;font-style:italic;color:var(--rose-600);}
+  .hero p{margin-top:.7rem;color:var(--ink-soft);font-style:italic;}
+
+  .streak-card{
+    background:linear-gradient(160deg,#fff,var(--milk-100));border:1px solid var(--milk-300);
+    border-radius:24px;padding:1.8rem;box-shadow:var(--shadow-soft);
+    display:flex;align-items:center;justify-content:center;gap:2rem;flex-wrap:wrap;margin-bottom:2rem;
+  }
+  .streak-num{font-size:3.4rem;font-weight:700;color:var(--rose-500);line-height:1;}
+  .streak-label{font-size:.85rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:2px;margin-top:.3rem;text-align:center;}
+  .divider{width:1px;height:64px;background:var(--milk-300);}
+
+  .ritual-card{
+    background:#fff;border:1px solid var(--milk-300);border-radius:26px;padding:2.2rem;
+    box-shadow:var(--shadow-soft);text-align:center;position:relative;overflow:hidden;
+  }
+  .ritual-card::before{content:"✦";position:absolute;top:14px;left:18px;color:var(--milk-400);font-size:1.2rem;}
+  .ritual-card::after{content:"✦";position:absolute;bottom:14px;right:18px;color:var(--milk-400);font-size:1.2rem;}
+  .ritual-date{font-size:.8rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:2px;margin-bottom:1rem;}
+  .ritual-text{font-size:1.35rem;font-style:italic;line-height:1.7;color:var(--ink);margin-bottom:1.6rem;}
+  .ritual-emoji{font-size:2.6rem;margin-bottom:1rem;}
+  .done-btn{
+    display:inline-block;border:none;cursor:pointer;font:inherit;font-size:1rem;font-weight:600;color:#fff;
+    padding:.9rem 2.2rem;border-radius:999px;
+    background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 8px 20px rgba(214,127,153,.35);transition:transform .2s;
+  }
+  .done-btn:hover{transform:translateY(-2px);}
+  .done-btn:disabled{background:linear-gradient(135deg,var(--milk-300),var(--milk-400));cursor:default;transform:none;}
+  .done-note{margin-top:.9rem;font-size:.9rem;color:var(--rose-500);font-style:italic;}
+
+  .badges-title{text-align:center;font-size:.85rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:2px;margin:2.5rem 0 1.2rem;}
+  .badges{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;}
+  .badge{
+    width:74px;height:74px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#fff;border:1px solid var(--milk-300);box-shadow:var(--shadow-soft);text-align:center;
+    opacity:.35;filter:grayscale(1);transition:all .3s;
+  }
+  .badge.earned{opacity:1;filter:none;border-color:var(--gold);}
+  .badge .b-ico{font-size:1.5rem;}
+  .badge .b-txt{font-size:.55rem;color:var(--ink-soft);margin-top:2px;}
+
+  footer{text-align:center;padding:2.5rem 1rem;color:var(--ink-soft);font-style:italic;
+    border-top:1px solid var(--milk-300);margin-top:3rem;}
+  @media(max-width:600px){nav{padding:.7rem 1rem;}main{padding:2rem 1rem 3rem;}.streak-card{gap:1.2rem;}}
+</style>
+</head>
+<body>
+
+<div class="float f1">🥛</div>
+<div class="float f2">🌷</div>
+<div class="float f3">🕯️</div>
+<div class="float f4">🤍</div>
+
+<nav>
+  <div class="logo">wonygism · daily ritual</div>
+  <a href="index.html">← Home</a>
+</nav>
+
+<main>
+  <div class="hero">
+    <h1>daily ritual 🥛</h1>
+    <p>One small Wonygism ritual a day. Soft, calm, yours.</p>
+  </div>
+
+  <section class="streak-card">
+    <div>
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">day streak</div>
+    </div>
+    <div class="divider"></div>
+    <div>
+      <div class="streak-num" id="totalNum">0</div>
+      <div class="streak-label">total rituals</div>
+    </div>
+  </section>
+
+  <section class="ritual-card">
+    <div class="ritual-date" id="ritualDate"></div>
+    <div class="ritual-emoji" id="ritualEmoji">🤍</div>
+    <div class="ritual-text" id="ritualText">Loading today's ritual…</div>
+    <button class="done-btn" id="doneButton" type="button">i did it 🤍</button>
+    <div class="done-note" id="doneNote"></div>
+  </section>
+
+  <div class="badges-title">your badges</div>
+  <section class="badges" id="badges"></section>
+</main>
+
+<footer>made with 🤍 for wonygism · come back tomorrow for a new ritual</footer>
+
+<script>
+  // ---------- Daily rituals (one per day, picked by date) ----------
+  const RITUALS = [
+    { e: "🪞", t: "Look in the mirror and say one thing you love about yourself today." },
+    { e: "💧", t: "Drink a full glass of water slowly, like a Wonygist who respects their glow." },
+    { e: "🎵", t: "Play your favorite K-pop song and just listen — no scrolling, nothing else." },
+    { e: "📝", t: "Write down one small win from today, even a tiny one." },
+    { e: "🤍", t: "Send a kind message to someone you appreciate." },
+    { e: "🧴", t: "Do your skincare like a slow, calm ritual — no rush." },
+    { e: "🚶‍♀️", t: "Take a 10-minute walk and notice three pretty things around you." },
+    { e: "📖", t: "Read 5 pages of anything that makes you feel softer." },
+    { e: "🕯️", t: "Light a candle (or open a curtain) and take 5 slow breaths." },
+    { e: "🩰", t: "Stretch for 3 minutes. Grace is a habit." },
+    { e: "💌", t: "Compliment someone today — sincerely, out loud." },
+    { e: "🎀", t: "Wear one small thing that makes you feel cute, even if nobody sees it." },
+    { e: "📵", t: "Spend 30 minutes without your phone. Notice how quiet becomes soft." },
+    { e: "🍵", t: "Make a warm drink and drink it without multitasking." },
+    { e: "💤", t: "Go to bed 20 minutes earlier tonight. Your glow will thank you." },
+    { e: "🎬", t: "Watch one stage performance of your favorite idol and study one detail." },
+    { e: "🧹", t: "Tidy one small corner of your room. Outer softness starts inside." },
+    { e: "📸", t: "Take one photo of something today that feels like you." },
+    { e: "🗓️", t: "Plan tomorrow with one thing you're excited about." },
+    { e: "🫶", t: "Forgive yourself for one thing you keep replaying in your head." },
+    { e: "🎧", t: "Make a 5-song playlist that matches your dream mood and save it." },
+    { e: "🌱", t: "Learn one new fact about your favorite idol today." },
+    { e: "🍳", t: "Eat one meal slowly, at a table, like the main character." },
+    { e: "✍️", t: "Write a one-line diary entry: how do I want to feel tomorrow?" },
+    { e: "👗", t: "Plan tomorrow's outfit tonight. Future-you will feel loved." },
+    { e: "🌤️", t: "Spend 10 minutes outside. Look at the sky. That's it." },
+    { e: "🎶", t: "Hum or sing one chorus out loud. Voice is a gift, not a test." },
+    { e: "🫧", t: "Declutter 5 items from your bag or desk. Sparkling space, sparkling mind." },
+    { e: "💞", t: "Tell a friend about your dream. Saying it out loud makes it real." },
+    { e: "🌙", t: "Before sleep, name 3 good moments from today. Even small ones count." },
+    { e: "🧸", t: "Do one thing today purely because it makes you happy. No reason needed." }
+  ];
+
+  const BADGES = [
+    { d: 1,  ico: "🤍", txt: "First" },
+    { d: 3,  ico: "🌱", txt: "3 days" },
+    { d: 7,  ico: "🌙", txt: "1 week" },
+    { d: 14, ico: "🦢", txt: "2 weeks" },
+    { d: 30, ico: "👑", txt: "1 month" }
+  ];
+
+  // ---------- Storage helpers ----------
+  const STORE_KEY = "wonygism_ritual_v1";
+
+  function loadStore() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveStore(store) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  }
+
+  // ---------- Date helpers (local time, by calendar day) ----------
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function yesterdayKey() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  // Stable day index (days since a fixed date) -> same ritual for everyone on the same date
+  function dayIndex() {
+    const start = new Date(2024, 0, 1);
+    const now = new Date();
+    return Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 86400000);
+  }
+
+  // ---------- Streak logic ----------
+  function computeStreak(store) {
+    const days = store.days || [];
+    if (days.length === 0) return 0;
+
+    const set = new Set(days);
+    let streak = 0;
+    let cursor = todayKey();
+
+    if (!set.has(cursor)) {
+      cursor = yesterdayKey();
+      if (!set.has(cursor)) return 0;
+    }
+
+    while (set.has(cursor)) {
+      streak += 1;
+      const d = new Date(cursor + "T00:00:00");
+      d.setDate(d.getDate() - 1);
+      cursor = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    return streak;
+  }
+
+  // ---------- Render ----------
+  const ritualText = document.getElementById("ritualText");
+  const ritualEmoji = document.getElementById("ritualEmoji");
+  const ritualDate = document.getElementById("ritualDate");
+  const doneButton = document.getElementById("doneButton");
+  const doneNote = document.getElementById("doneNote");
+  const streakNum = document.getElementById("streakNum");
+  const totalNum = document.getElementById("totalNum");
+  const badgesBox = document.getElementById("badges");
+
+  function renderBadges(totalDays) {
+    badgesBox.replaceChildren();
+    for (const b of BADGES) {
+      const el = document.createElement("div");
+      el.className = "badge" + (totalDays >= b.d ? " earned" : "");
+      el.title = "Complete " + b.d + " day(s)";
+      const ico = document.createElement("div");
+      ico.className = "b-ico";
+      ico.textContent = b.ico;
+      const txt = document.createElement("div");
+      txt.className = "b-txt";
+      txt.textContent = b.txt;
+      el.append(ico, txt);
+      badgesBox.append(el);
+    }
+  }
+
+  function render() {
+    const store = loadStore();
+    const days = store.days || [];
+    const doneToday = days.includes(todayKey());
+
+    const ritual = RITUALS[dayIndex() % RITUALS.length];
+    ritualEmoji.textContent = ritual.e;
+    ritualText.textContent = ritual.t;
+
+    const dateObj = new Date();
+    ritualDate.textContent = dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
+    streakNum.textContent = computeStreak(store);
+    totalNum.textContent = days.length;
+
+    doneButton.disabled = doneToday;
+    doneButton.textContent = doneToday ? "done today 🤍" : "i did it 🤍";
+    doneNote.textContent = doneToday
+      ? "Come back tomorrow for a new ritual. Softness is a habit."
+      : "Tap the button when your ritual is complete.";
+
+    renderBadges(days.length);
+  }
+
+  doneButton.addEventListener("click", () => {
+    const store = loadStore();
+    const days = store.days || [];
+
+    if (days.includes(todayKey())) return;
+
+    days.push(todayKey());
+    store.days = days;
+    saveStore(store);
+
+    const streak = computeStreak(store);
+    if (BADGES.some(b => b.d === days.length)) {
+      doneNote.textContent = "New badge earned! Keep glowing ✦";
+    } else if (streak > 1) {
+      doneNote.textContent = streak + " days in a row! Softness compounding 🤍";
+    } else {
+      doneNote.textContent = "Ritual complete. See you tomorrow 🤍";
+    }
+
+    render();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
