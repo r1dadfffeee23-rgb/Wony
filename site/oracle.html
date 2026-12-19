@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wonygism 🔮 — Oracle AI</title>
+<style>
+  :root{
+    --milk-50:#fffdf8; --milk-100:#fdf8ef; --milk-200:#f7eddc;
+    --milk-300:#eeddc2; --milk-400:#e3c9a4;
+    --rose-400:#e8a4b8; --rose-500:#d67f99; --rose-600:#b95f7e;
+    --ink:#4a3a30; --ink-soft:#8a7666;
+    --gold:#c9a35c;
+    --shadow-soft:0 18px 36px rgba(180,150,110,.18), 0 8px 16px rgba(180,150,110,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Georgia','Segoe UI',serif;
+    background:linear-gradient(160deg,var(--milk-50) 0%,var(--milk-100) 45%,var(--milk-200) 100%);
+    background-attachment:fixed;color:var(--ink);min-height:100vh;overflow-x:hidden;
+  }
+  .float{position:fixed;font-size:2rem;opacity:.35;pointer-events:none;z-index:0;
+    animation:floaty 7s ease-in-out infinite;filter:drop-shadow(3px 5px 4px rgba(180,150,110,.25));}
+  .f1{top:12%;left:6%;}.f2{top:68%;left:4%;animation-delay:1.3s;font-size:1.6rem;}
+  .f3{top:18%;right:6%;animation-delay:.7s;}.f4{top:78%;right:8%;animation-delay:2.1s;font-size:2.3rem;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-20px) rotate(7deg);}}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.85);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--milk-300);display:flex;align-items:center;justify-content:space-between;
+    padding:.8rem 2rem;box-shadow:0 4px 16px rgba(180,150,110,.10);gap:1rem;}
+  .logo{font-size:1.3rem;font-weight:700;letter-spacing:.5px;color:var(--rose-600);font-style:italic;}
+  nav a{display:inline-block;text-decoration:none;color:#fff;font-weight:600;font-size:.85rem;padding:.55rem 1.2rem;
+    border-radius:999px;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 4px 12px rgba(214,127,153,.35);transition:transform .2s;}
+  nav a:hover{transform:translateY(-2px);}
+
+  main{max-width:680px;margin:0 auto;padding:3rem 1.5rem 4rem;position:relative;z-index:1;}
+
+  .hero{text-align:center;margin-bottom:2rem;}
+  .orb{
+    width:110px;height:110px;margin:0 auto 1.2rem;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffffff 0 12%, var(--milk-200) 30%, var(--milk-400) 70%, var(--rose-400) 100%);
+    box-shadow:0 16px 34px rgba(180,150,110,.30), inset 0 0 22px rgba(255,255,255,.85);
+    display:flex;align-items:center;justify-content:center;font-size:3rem;
+    animation:orbGlow 3.5s ease-in-out infinite;
+  }
+  @keyframes orbGlow{
+    0%,100%{box-shadow:0 16px 34px rgba(180,150,110,.30), inset 0 0 22px rgba(255,255,255,.85);transform:scale(1);}
+    50%{box-shadow:0 20px 44px rgba(214,127,153,.40), inset 0 0 30px rgba(255,255,255,.95);transform:scale(1.04);}
+  }
+  .hero h1{font-size:clamp(2.2rem,6vw,3rem);font-weight:700;font-style:italic;color:var(--rose-600);}
+  .hero p{margin-top:.7rem;color:var(--ink-soft);font-style:italic;}
+
+  .chat-card{
+    background:#fff;border:1px solid var(--milk-300);border-radius:26px;
+    box-shadow:var(--shadow-soft);overflow:hidden;
+  }
+  .chat-scroll{
+    height:420px;overflow-y:auto;padding:1.4rem;
+    display:flex;flex-direction:column;gap:1rem;background:linear-gradient(180deg,var(--milk-50),#fff);
+  }
+  .msg{max-width:84%;padding:.85rem 1.1rem;border-radius:18px;line-height:1.6;font-size:.98rem;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .msg.oracle{
+    align-self:flex-start;background:linear-gradient(160deg,var(--milk-100),var(--milk-200));
+    border:1px solid var(--milk-300);border-bottom-left-radius:6px;color:var(--ink);
+  }
+  .msg.user{
+    align-self:flex-end;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    color:#fff;border-bottom-right-radius:6px;
+  }
+  .cursor{display:inline-block;width:2px;height:1em;background:var(--rose-500);
+    vertical-align:-2px;margin-left:2px;animation:blink .8s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  .chat-input-row{
+    display:flex;gap:.7rem;padding:1rem 1.2rem;border-top:1px solid var(--milk-300);background:#fff;
+  }
+  .chat-input-row input{
+    flex:1;padding:.8rem 1rem;border:1.5px solid var(--milk-300);border-radius:14px;
+    font:inherit;font-size:.95rem;background:var(--milk-50);color:var(--ink);outline:none;
+    transition:border .2s, box-shadow .2s;
+  }
+  .chat-input-row input:focus{border-color:var(--rose-400);box-shadow:0 0 0 4px var(--milk-100);}
+  .ask-btn{
+    padding:.8rem 1.4rem;border:none;border-radius:14px;cursor:pointer;font:inherit;font-weight:700;
+    font-size:.95rem;color:#fff;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 6px 16px rgba(214,127,153,.35);transition:transform .2s;
+  }
+  .ask-btn:hover{transform:translateY(-2px);}
+  .ask-btn:disabled{opacity:.6;cursor:wait;transform:none;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin:1.6rem 0 .4rem;}
+  .chip{
+    border:1px solid var(--milk-300);background:#fff;color:var(--rose-600);
+    font:inherit;font-size:.82rem;font-weight:600;padding:.5rem 1rem;border-radius:999px;
+    cursor:pointer;transition:transform .2s, background .2s;
+  }
+  .chip:hover{transform:translateY(-2px);background:var(--milk-100);}
+
+  .chat-tools{display:flex;justify-content:center;margin-top:1rem;}
+  .ghost-btn{
+    border:1px solid var(--milk-300);background:#fff;color:var(--ink-soft);
+    font:inherit;font-size:.82rem;font-weight:600;padding:.5rem 1.1rem;border-radius:999px;cursor:pointer;
+  }
+  .ghost-btn:hover{background:var(--milk-100);}
+
+  footer{text-align:center;padding:2rem;color:var(--ink-soft);font-weight:600;
+    border-top:1px solid var(--milk-300);margin-top:3rem;}
+  footer a{color:var(--rose-600);}
+
+  @media(max-width:600px){
+    nav{padding:.7rem 1rem;}
+    main{padding:2rem 1rem 3rem;}
+    .chat-scroll{height:360px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="float f1">🔮</div>
+<div class="float f2">✨</div>
+<div class="float f3">🌙</div>
+<div class="float f4">💫</div>
+
+<nav>
+  <div class="logo">wonygism · oracle ai 🔮</div>
+  <a href="index.html">← Back to the site</a>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="orb" aria-hidden="true">🔮</div>
+    <h1>Oracle AI</h1>
+    <p>A tiny milk-powered AI that knows your name, your bias — and your destiny ✨</p>
+  </section>
+
+  <section class="chat-card">
+    <div class="chat-scroll" id="chatScroll" aria-live="polite"></div>
+    <div class="chat-input-row">
+      <input id="questionInput" type="text" maxlength="200" placeholder="Type a message to the oracle…" autocomplete="off">
+      <button class="ask-btn" id="askButton" type="button">Send 🔮</button>
+    </div>
+  </section>
+
+  <div class="chips">
+    <button class="chip" type="button">Hi! I'm here ✨</button>
+    <button class="chip" type="button">My favorite group is IVE</button>
+    <button class="chip" type="button">Will I have a lucky day? 🍀</button>
+    <button class="chip" type="button">What is 12 * 8? 🧮</button>
+    <button class="chip" type="button">Should I text my crush? 💘</button>
+  </div>
+
+  <div class="chat-tools">
+    <button class="ghost-btn" id="clearButton" type="button">🧹 Reset memory & chat</button>
+  </div>
+</main>
+
+<footer>made with 🥛 for fans · <a href="index.html">Wonygism</a></footer>
+
+<script>
+  // ============================================================
+  //  ORACLE AI — a small rule-based conversational engine.
+  //  It remembers facts about you, understands different kinds
+  //  of messages (greetings, questions, math, "or"-choices,
+  //  facts about your bias) and answers like a chat AI.
+  // ============================================================
+
+  var chatScroll = document.getElementById("chatScroll");
+  var questionInput = document.getElementById("questionInput");
+  var askButton = document.getElementById("askButton");
+  var clearButton = document.getElementById("clearButton");
+  var MEMORY_KEY = "wonygism_oracle_memory_v1";
+
+  // ---------- memory ----------
+  var memory = { name: null, bias: null, group: null, asks: 0 };
+  try {
+    var saved = JSON.parse(localStorage.getItem(MEMORY_KEY));
+    if (saved && typeof saved === "object") {
+      memory.name = saved.name || null;
+      memory.bias = saved.bias || null;
+      memory.group = saved.group || null;
+      memory.asks = saved.asks || 0;
+    }
+  } catch (e) {}
+
+  function saveMemory() {
+    try { localStorage.setItem(MEMORY_KEY, JSON.stringify(memory)); } catch (e) {}
+  }
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  // ---------- safe math ----------
+  function tryMath(text) {
+    var cleaned = text.replace(/what\s*is|what's|calculate|solve|=|\?/gi, "").trim();
+    if (!/^[\d\s+\-*/().%]+$/.test(cleaned) || !/\d/.test(cleaned) || !/[+\-*/%]/.test(cleaned)) return null;
+    if (cleaned.length > 40) return null;
+    try {
+      var value = Function('"use strict";return (' + cleaned + ')')();
+      if (typeof value !== "number" || !isFinite(value)) return null;
+      return { expr: cleaned.replace(/\s+/g, " ").trim(), value: Math.round(value * 1000) / 1000 };
+    } catch (e) { return null; }
+  }
+
+  // ---------- intent helpers ----------
+  function hasAny(text, words) {
+    for (var i = 0; i < words.length; i++) {
+      if (new RegExp("\\b" + words[i] + "\\b", "i").test(text)) return true;
+    }
+    return false;
+  }
+
+  function isYesNoQuestion(text) {
+    return /^(will|do|does|did|can|could|should|is|are|am|was|were|would|has|have|may|might|shall)\b/i.test(text);
+  }
+
+  function extractName(text) {
+    var m = text.match(/\b(?:my name is|i am|i'm|call me)\s+([a-zA-Zа-яА-ЯїЇєЄіІґҐ'’-]{2,20})\b/i);
+    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : null;
+  }
+
+  function extractFav(text) {
+    var g = text.match(/\b(?:favorite|favourite)\s+(?:group|band|gg|k-?pop group)\s+is\s+([a-zA-Z0-9 ()&'-]{2,30})/i);
+    var b = text.match(/\b(?:bias|favorite|favourite)\s+(?:member|idol)\s+is\s+([a-zA-Z0-9 ()&'-]{2,30})/i);
+    return { group: g ? g[1].trim() : null, bias: b ? b[1].trim() : null };
+  }
+
+  function topicOf(text) {
+    var words = text.replace(/[?!.,]/g, "").split(/\s+/).filter(function (w) { return w.length > 3; });
+    return words.length ? words[words.length - 1] : "this";
+  }
+
+  // ---------- answer composition ----------
+  var GROUPS = {
+    "ive": "IVE 🫧", "blackpink": "BLACKPINK 🖤💗", "aespa": "aespa 💫", "newjeans": "NewJeans 🐰",
+    "twice": "TWICE 🍬", "itzy": "ITZY ⚡", "lesserafim": "LE SSERAFIM 🌸", "le sserafim": "LE SSERAFIM 🌸"
+  };
+
+  function respond(raw) {
+    var text = raw.trim();
+    var low = text.toLowerCase();
+    var namePart = memory.name ? ", " + memory.name : "";
+
+    // 0. counter
+    memory.asks++;
+    saveMemory();
+
+    // 1. greeting
+    if (/^(hi|hey|hello|yo|hiya|good (morning|evening|afternoon)|привіт|прив)\b/i.test(low) && text.length < 30) {
+      var greetName = memory.name ? ", " + memory.name : "";
+      return pick([
+        "Hey" + greetName + "! ✨ The milk oracle is online. Ask me anything — love, school, comebacks, or the meaning of spoons.",
+        "Hello" + greetName + " 🥛 I was just stirring the future. What should we look into together?",
+        "Hii" + greetName + "! 💫 You found me. Type a question and I'll read the swirls for you."
+      ]);
+    }
+
+    // 2. who are you
+    if (hasAny(low, ["who are you", "what are you", "your name"])) {
+      return "I'm the Wonygism Oracle AI 🔮 A small milk-powered intelligence living inside this site. I remember our chats, I can do math, I know a thing or two about K-pop — and I read destinies on the side 🥛";
+    }
+
+    // 3. how are you
+    if (hasAny(low, ["how are you", "how do you feel", "what's up", "how r u"])) {
+      return pick([
+        "Feeling creamy and 97% enlightened today 🥛✨ How about you" + namePart + "?",
+        "I'm great — the milk is warm, the stars are aligned 💫 Tell me, what's new with you?"
+      ]);
+    }
+
+    // 4. thanks
+    if (hasAny(low, ["thank you", "thanks", "thx", "ty ", "дякую"])) {
+      return pick([
+        "Always, " + (memory.name || "friend") + " 🤍 The oracle never charges for wisdom. Only for good vibes.",
+        "You're welcome ✨ Come back anytime the future feels blurry."
+      ]);
+    }
+
+    // 5. remember name
+    var foundName = extractName(text);
+    if (foundName) {
+      memory.name = foundName;
+      saveMemory();
+      return pick([
+        "Nice to meet you, " + foundName + "! 🤍 I'll remember that. Now I can read *your* destiny specifically — ask me something.",
+        "" + foundName + "… a beautiful name, it glows in the milk ✨ Saved to my memory. What does your heart want to know?"
+      ]);
+    }
+
+    // 6. remember favorite group / bias
+    var fav = extractFav(text);
+    if (fav.group || fav.bias) {
+      if (fav.group) memory.group = fav.group;
+      if (fav.bias) memory.bias = fav.bias;
+      saveMemory();
+      var groupName = memory.group ? (GROUPS[memory.group.toLowerCase()] || memory.group) : null;
+      return pick([
+        "Excellent taste" + namePart + "! " + (groupName ? groupName : "") + (memory.bias ? " with " + memory.bias + " as your bias — " : " — ") + "noted in the golden scroll 📜✨ Ask me about your next comeback era.",
+        "Recorded 🥛 " + (memory.bias ? memory.bias + " is proud of you. " : "") + (groupName ? groupName + " energy surrounds your questions now. " : "") + "What should we ask the stars?"
+      ]);
+    }
+
+    // 7. "do you remember me / what do you know about me"
+    if (hasAny(low, ["remember me", "know about me", "who am i", "my name"])) {
+      if (memory.name || memory.bias || memory.group) {
+        return "Of course I remember 🤍 " +
+          (memory.name ? "You are " + memory.name + ". " : "") +
+          (memory.bias ? "Your bias is " + memory.bias + ". " : "") +
+          (memory.group ? "You love " + (GROUPS[memory.group.toLowerCase()] || memory.group) + ". " : "") +
+          "We've spoken " + memory.asks + " times. The milk never forgets 🥛✨";
+      }
+      return "Hmm, my scroll is still empty 📜 Tell me your name or your favorite group and I'll never forget it — try: 'my name is …' or 'my favorite group is …'";
+    }
+
+    // 8. math
+    var math = tryMath(text);
+    if (math) {
+      return pick([
+        "Easy for a milk-brain 🧮 " + math.expr + " = " + math.value + ". The oracle also predicts you'll do great on the next test ✨",
+        "Calculating in milk drops… 🥛 " + math.expr + " = " + math.value + ". And the prophecy says: math today, stardom tomorrow."
+      ]);
+    }
+
+    // 9. joke
+    if (hasAny(low, ["joke", "funny", "make me laugh"])) {
+      return pick([
+        "Why did Wonyoung bring a spoon to the stage? 🥄 To stir up the comeback 😌🥛",
+        "What's an oracle's favorite drink? *Milk* of prophecy 🥛🔮 …okay, I'm still training my humor module.",
+        "I asked the milk ball if it knew a good joke. It said: 'your playlist, on shuffle, at 3am' 😌✨"
+      ]);
+    }
+
+    // 10. love theme
+    if (hasAny(low, ["love", "crush", "heart", "date", "kiss", "boyfriend", "girlfriend", "romance"])) {
+      var loveCore = pick([
+        "the milk forms a tiny heart 💗 This connection has real sparkle — but the next move belongs to you",
+        "two drops are drifting toward each other in the swirl 💫 patience — this story is still being written",
+        "I see butterflies orbiting your name 🦋 someone notices you more than they show"
+      ]);
+      return "About love… " + loveCore + (isYesNoQuestion(low) ? " So the milk's short answer: " + pick(["yes, but go slow 🐚", "not yet — wait for a sign 🌙", "yes! text them today ✨"]) + "." : ". Keep glowing, " + (memory.name || "starlight") + " ✨");
+    }
+
+    // 11. school theme
+    if (hasAny(low, ["school", "exam", "test", "homework", "study", "grade", "lesson", "quiz"])) {
+      return pick([
+        "The oracle opens a golden page 📚 Your results follow your rhythm, not your panic. 25 minutes of focus, 5 minutes of milk — repeat, and the exam will fear YOU.",
+        "I see a calm desk and a sharp mind ☕✨ The answer: start today. Future-you is already grateful" + namePart + "."
+      ]);
+    }
+
+    // 12. k-pop theme
+    if (hasAny(low, ["k-pop", "kpop", "comeback", "concert", "ticket", "idol", "song", "music", "debut", "wonyoung", "ive", "blackpink", "aespa"])) {
+      var favLine = memory.group ? " And yes — I remember you love " + (GROUPS[memory.group.toLowerCase()] || memory.group) + " 🤍" : "";
+      return pick([
+        "The crystal ball flickers with stage lights 🎤 A comeback-shaped energy is approaching your timeline. Save your energy — and your storage, for the teasers 👀" + favLine,
+        "I hear a faint new melody in the milk 🎶 Music you love will find you soon. Until then: hydrate, stream wisely, sleep like a champion idol.",
+        "Confetti detected in your future 🎊 Something music-related will make you scream-happy. Screenshot this prophecy" + namePart + "."
+      ]);
+    }
+
+    // 13. "or" question — choose between options
+    if (/\bor\b/i.test(low) && /\?/.test(low)) {
+      var parts = text.replace(/\?/g, "").split(/\bor\b/i).map(function (p) { return p.trim(); }).filter(Boolean);
+      if (parts.length >= 2) {
+        var choice = parts[Math.floor(Math.random() * parts.length)];
+        return pick([
+          "The milk swirled three times and chose: ✨ **" + choice + "** ✨ The swirl is never wrong… probably.",
+          "I stirred the question and the answer floated up: " + choice + " 🥛✨ Deep down you already wanted this one, didn't you?"
+        ]);
+      }
+    }
+
+    // 14. when-question
+    if (/^when\b/i.test(low)) {
+      return pick([
+        "When the milk turns golden 🌟 Soon — but 'soon' in oracle time means: sooner if you prepare for it now.",
+        "I see a clock with stars instead of numbers 🌙 It will happen when you stop watching the clock. Cute trick, right?"
+      ]);
+    }
+
+    // 15. why-question
+    if (/^why\b/i.test(low)) {
+      return pick([
+        "Why… the deepest kind of question 🌙 Sometimes the milk shows no answer because the universe is still writing this chapter. Keep living it — the 'why' will reveal itself in the next episode.",
+        "The oracle says: 'why' is the question that makes milk think 🥛✨ And thinking milk is how wisdom is made. You just made some."
+      ]);
+    }
+
+    // 16. yes/no prophecy
+    if (isYesNoQuestion(low)) {
+      var verdict = pick([
+        { v: "Yes ✨", why: "the milk spins clockwise — the universe nods" },
+        { v: "Yes, but…", why: "the swirl has a hidden knot: move carefully and it untangles" },
+        { v: "Not yet 🌙", why: "the milk is still cooling; forcing it now would spill it" },
+        { v: "Definitely 🥛", why: "golden bubbles — a rare and bright sign" },
+        { v: "The milk refuses to answer 😌", why: "this one is YOUR choice to make, and you already know it" }
+      ]);
+      return verdict.v + " — " + verdict.why + ". " + pick([
+        "That's the reading, " + (memory.name || "young Wonygist") + ".",
+        "Prophecy sealed 📜",
+        "Trust the swirl, but trust yourself more ✨"
+      ]);
+    }
+
+    // 17. fallback — reflective, AI-like
+    var topic = topicOf(text);
+    return pick([
+      "Interesting… you mentioned '" + topic + "' 🥛 The milk shows it matters to you more than you say. Tell me more — or ask me a question starting with 'will', 'should' or 'when' for a full prophecy.",
+      "I'm listening ✨ About '" + topic + "' — the swirl says: write down what you actually want here. Clarity is 90% of magic. Want a straight yes/no prophecy? Just ask it that way.",
+      "The milk is thinking about '" + topic + "'… 🌙 I sense potential here. Ask me 'should I …?' and I'll give you a proper destiny reading."
+    ]);
+  }
+
+  // ---------- chat rendering ----------
+  function scrollDown() { chatScroll.scrollTop = chatScroll.scrollHeight; }
+
+  function addMessage(text, who) {
+    var div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    chatScroll.appendChild(div);
+    scrollDown();
+    return div;
+  }
+
+  // typewriter effect — looks like the AI is generating the answer
+  function streamOracleMessage(text, done) {
+    var div = document.createElement("div");
+    div.className = "msg oracle";
+    var span = document.createElement("span");
+    var cursor = document.createElement("span");
+    cursor.className = "cursor";
+    div.appendChild(span);
+    div.appendChild(cursor);
+    chatScroll.appendChild(div);
+    scrollDown();
+
+    var i = 0;
+    var speed = 14;
+    (function tick() {
+      var step = 2 + Math.floor(Math.random() * 3);
+      i = Math.min(text.length, i + step);
+      span.textContent = text.slice(0, i);
+      scrollDown();
+      if (i < text.length) {
+        setTimeout(tick, speed);
+      } else {
+        cursor.remove();
+        done();
+      }
+    })();
+  }
+
+  function saveChat() {
+    try {
+      var messages = [];
+      var nodes = chatScroll.querySelectorAll(".msg");
+      for (var i = 0; i < nodes.length; i++) {
+        messages.push({ who: nodes[i].className.indexOf("user") !== -1 ? "user" : "oracle", text: nodes[i].textContent });
+      }
+      localStorage.setItem(MEMORY_KEY + "_chat", JSON.stringify(messages.slice(-60)));
+    } catch (e) {}
+  }
+
+  function restoreChat() {
+    try {
+      var raw = localStorage.getItem(MEMORY_KEY + "_chat");
+      if (!raw) return false;
+      var messages = JSON.parse(raw);
+      if (!messages || !messages.length) return false;
+      for (var i = 0; i < messages.length; i++) addMessage(messages[i].text, messages[i].who);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  var isTyping = false;
+
+  function send(raw) {
+    raw = (raw || "").trim();
+    if (!raw || isTyping) return;
+    if (raw.length > 200) raw = raw.slice(0, 200);
+
+    addMessage(raw, "user");
+    saveChat();
+    questionInput.value = "";
+
+    isTyping = true;
+    askButton.disabled = true;
+
+    setTimeout(function () {
+      streamOracleMessage(respond(raw), function () {
+        isTyping = false;
+        askButton.disabled = false;
+        saveChat();
+        questionInput.focus();
+      });
+    }, 500 + Math.floor(Math.random() * 500));
+  }
+
+  // ---------- events ----------
+  askButton.addEventListener("click", function () { send(questionInput.value); });
+  questionInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); send(questionInput.value); }
+  });
+
+  var chips = document.querySelectorAll(".chip");
+  for (var c = 0; c < chips.length; c++) {
+    chips[c].addEventListener("click", function () { send(this.textContent); });
+  }
+
+  clearButton.addEventListener("click", function () {
+    if (!confirm("Reset the chat AND the oracle's memory of you?")) return;
+    try {
+      localStorage.removeItem(MEMORY_KEY);
+      localStorage.removeItem(MEMORY_KEY + "_chat");
+    } catch (e) {}
+    memory = { name: null, bias: null, group: null, asks: 0 };
+    chatScroll.replaceChildren();
+    greet();
+  });
+
+  // ---------- start ----------
+  function greet() {
+    var hello = "Hello! I'm the Wonygism Oracle AI 🔮🥛";
+    if (memory.name) hello = "Welcome back, " + memory.name + "! 🔮";
+    hello += "\nI remember what you tell me, I can do math, and I read destinies. Try: 'my name is …', 'my favorite group is …', or ask me a question starting with will / should / when.";
+    streamOracleMessage(hello, function () { saveChat(); });
+  }
+
+  if (!restoreChat()) greet();
+</script>
+
+</body>
+</html>
