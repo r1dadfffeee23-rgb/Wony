@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wonygism 💗 — Фан-сайт</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --pink-50:#fffdf8; --pink-100:#fdf8ef; --pink-200:#f7eddc;
+    --pink-300:#eeddc2; --pink-400:#e8a4b8; --pink-500:#d67f99;
+    --pink-600:#b95f7e; --pink-700:#8f4a63;
+    --shadow-3d:0 20px 40px rgba(180,150,110,.20),0 8px 16px rgba(180,150,110,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Georgia','Segoe UI',serif;
+    background:linear-gradient(160deg,#fffdf8 0%,#fdf8ef 45%,#f7eddc 100%);
+    background-attachment:fixed;color:#4a3a30;min-height:100vh;overflow-x:hidden;
+  }
+  .float{position:fixed;font-size:2rem;opacity:.5;pointer-events:none;z-index:0;
+    animation:floaty 6s ease-in-out infinite;filter:drop-shadow(3px 5px 4px rgba(143,74,99,.3));}
+  .f1{top:12%;left:4%;}.f2{top:65%;left:3%;animation-delay:1.2s;font-size:1.6rem;}
+  .f3{top:18%;right:5%;animation-delay:.6s;}.f4{top:78%;right:7%;animation-delay:2s;font-size:2.4rem;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-22px) rotate(8deg);}}
+
+  nav{
+    position:sticky;top:0;z-index:50;background:rgba(255,253,248,.82);backdrop-filter:blur(12px);
+    border-bottom:2px solid rgba(227,201,164,.25);display:flex;align-items:center;justify-content:space-between;
+    padding:.8rem 2rem;box-shadow:0 4px 18px rgba(214,127,153,.15);gap:1rem;flex-wrap:wrap;
+  }
+  .logo{
+    font-size:1.45rem;font-weight:900;letter-spacing:1px;
+    background:linear-gradient(135deg,var(--pink-500),var(--pink-700));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .nav-links{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+  .nav-links a{
+    text-decoration:none;color:var(--pink-700);font-weight:700;font-size:.82rem;
+    padding:.45rem .85rem;border-radius:999px;background:rgba(255,255,255,.7);
+    border:1px solid var(--pink-200);transition:transform .2s,background .2s,color .2s;
+  }
+  .nav-links a:hover{
+    transform:translateY(-2px);background:linear-gradient(135deg,var(--pink-400),var(--pink-600));color:#fff;
+  }
+  .nav-links a.inbox-link{
+    background:linear-gradient(135deg,var(--pink-400),var(--pink-600));color:#fff;
+    box-shadow:0 4px 10px rgba(214,127,153,.35);
+  }
+
+  main{max-width:1040px;margin:0 auto;padding:2.5rem 1.5rem 5rem;position:relative;z-index:1;}
+  .hero{text-align:center;margin-bottom:2.8rem;perspective:900px;}
+  .hero-badge{
+    display:inline-block;padding:.4rem 1.2rem;border-radius:999px;background:rgba(255,255,255,.85);
+    border:2px solid var(--pink-300);font-weight:800;font-size:.85rem;color:var(--pink-600);
+    box-shadow:0 6px 16px rgba(214,127,153,.18);margin-bottom:1rem;
+  }
+  .hero h1{
+    font-size:clamp(2.3rem,6.5vw,3.8rem);font-weight:900;color:var(--pink-600);
+    text-shadow:0 2px 0 #eeddc2,0 4px 0 #e3c9a4,0 6px 0 #e8a4b8,0 10px 18px rgba(143,74,99,.35);
+    transform:rotateX(6deg);transition:transform .4s ease;
+  }
+  .hero h1:hover{transform:rotateX(0deg) scale(1.02);}
+  .hero p{margin-top:1rem;font-weight:600;color:var(--pink-700);font-size:1.05rem;max-width:620px;margin-inline:auto;}
+
+  /* Щоденний факт */
+  .daily-fact{
+    background:linear-gradient(145deg,#ffffff,var(--pink-50));
+    border:2px solid var(--pink-300);border-radius:26px;padding:1.8rem;margin-bottom:2.8rem;
+    box-shadow:var(--shadow-3d);position:relative;overflow:hidden;
+    transform-style:preserve-3d;transition:transform .35s ease;
+  }
+  .daily-fact:hover{transform:translateY(-5px) rotateX(2deg);}
+  .daily-fact::after{
+    content:"🎀";position:absolute;right:18px;bottom:8px;font-size:4.2rem;opacity:.14;pointer-events:none;
+  }
+  .fact-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem;}
+  .fact-tag{
+    background:linear-gradient(135deg,var(--pink-400),var(--pink-600));color:#fff;
+    padding:.35rem 1rem;border-radius:999px;font-weight:800;font-size:.82rem;
+    box-shadow:0 4px 12px rgba(214,127,153,.3);
+  }
+  .fact-date{
+    font-size:.8rem;font-weight:800;color:var(--pink-600);background:var(--pink-100);
+    padding:.3rem .9rem;border-radius:999px;border:1px solid var(--pink-200);
+  }
+  .fact-text{font-size:1.12rem;line-height:1.65;font-weight:700;color:#8f4a63;}
+
+  /* Розділи */
+  .section-block{margin-bottom:3rem;}
+  .section-title{
+    font-size:1.6rem;font-weight:900;color:var(--pink-600);margin-bottom:1.2rem;
+    display:flex;align-items:center;gap:.6rem;
+    text-shadow:0 2px 0 #eeddc2,0 4px 8px rgba(143,74,99,.18);
+  }
+  .cards-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.3rem;
+    perspective:1000px;
+  }
+  .card-3d{
+    background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(253,248,239,.88));
+    border:2px solid var(--pink-200);border-radius:22px;padding:1.45rem;
+    box-shadow:0 12px 26px rgba(214,127,153,.18),inset 0 2px 0 rgba(255,255,255,.9);
+    transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;
+    transform-style:preserve-3d;
+  }
+  .card-3d:hover{
+    transform:translateY(-8px) rotateX(4deg) rotateY(-3deg);
+    box-shadow:0 22px 38px rgba(214,127,153,.28);border-color:var(--pink-400);
+  }
+  .card-icon{font-size:2rem;margin-bottom:.6rem;display:inline-block;filter:drop-shadow(0 4px 6px rgba(214,127,153,.25));}
+  .card-3d h3{font-size:1.1rem;font-weight:800;color:var(--pink-700);margin-bottom:.5rem;}
+  .card-3d p{font-size:.93rem;line-height:1.6;color:#8a7666;}
+  .pill{
+    display:inline-block;margin-top:.8rem;font-size:.75rem;font-weight:800;color:var(--pink-600);
+    background:var(--pink-100);padding:.25rem .75rem;border-radius:999px;border:1px solid var(--pink-200);
+  }
+
+  /* Кнопка 💌 та стікі-ноут */
+  .fab-letter{
+    position:fixed;right:24px;bottom:24px;z-index:90;
+    width:64px;height:64px;border-radius:50%;border:3px solid #fff;cursor:pointer;
+    background:linear-gradient(135deg,var(--pink-400),var(--pink-600));
+    font-size:1.85rem;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 28px rgba(214,127,153,.45),0 4px 10px rgba(0,0,0,.12);
+    transition:transform .25s ease,box-shadow .25s ease;
+  }
+  .fab-letter:hover{transform:scale(1.1) rotate(-8deg);box-shadow:0 16px 34px rgba(214,127,153,.55);}
+
+  .sticky-note{
+    position:fixed;right:24px;bottom:102px;z-index:95;width:min(340px,calc(100vw - 48px));
+    background:linear-gradient(170deg,#fffdf8 0%,#f7eddc 100%);
+    border:2px solid var(--pink-300);border-radius:22px 22px 6px 22px;
+    padding:1.3rem 1.3rem 1.4rem;
+    box-shadow:0 22px 46px rgba(143,74,99,.32),0 6px 14px rgba(214,127,153,.2);
+    transform:rotate(-1.2deg);
+    animation:popNote .25s ease-out;
+  }
+  @keyframes popNote{
+    from{opacity:0;transform:translateY(16px) scale(.94) rotate(-3deg);}
+    to{opacity:1;transform:translateY(0) scale(1) rotate(-1.2deg);}
+  }
+  .sticky-tape{
+    position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(2deg);
+    width:86px;height:22px;background:rgba(227,201,164,.65);border-radius:6px;
+    border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(4px);
+  }
+  .sticky-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;}
+  .sticky-head h3{font-size:1.05rem;font-weight:900;color:var(--pink-600);}
+  .close-note{
+    border:none;background:var(--pink-100);color:var(--pink-700);width:28px;height:28px;
+    border-radius:50%;font-weight:900;cursor:pointer;line-height:1;
+  }
+  .sticky-form{display:flex;flex-direction:column;gap:.65rem;}
+  .sticky-form input,.sticky-form textarea{
+    width:100%;padding:.68rem .9rem;border:1.5px solid var(--pink-200);border-radius:14px;
+    font:inherit;font-size:.9rem;background:#fff;color:#4a3a30;outline:none;
+  }
+  .sticky-form input:focus,.sticky-form textarea:focus{border-color:var(--pink-500);}
+  .sticky-form textarea{min-height:92px;resize:vertical;}
+  .send-btn{
+    padding:.7rem 1.1rem;border:none;border-radius:999px;cursor:pointer;font-weight:800;
+    font-size:.9rem;color:#fff;background:linear-gradient(135deg,var(--pink-400),var(--pink-600));
+    box-shadow:0 6px 16px rgba(214,127,153,.35);transition:transform .2s;
+  }
+  .send-btn:hover{transform:translateY(-2px);}
+  .send-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .note-status{
+    margin-top:.55rem;font-size:.82rem;font-weight:700;text-align:center;
+    min-height:1.2rem;color:var(--pink-700);
+  }
+  .note-status.err{color:#b91c1c;}
+  .note-status.ok{color:#15803d;}
+
+  footer{
+    text-align:center;padding:2rem;color:var(--pink-700);font-weight:600;
+    border-top:2px solid rgba(227,201,164,.35);background:rgba(255,253,248,.6);
+  }
+  [hidden]{display:none!important;}
+  @media(max-width:600px){
+    nav{padding:.7rem 1rem;}
+    main{padding:1.8rem 1rem 5rem;}
+    .fab-letter{right:16px;bottom:16px;width:58px;height:58px;}
+    .sticky-note{right:16px;bottom:86px;}
+  }
+
+  /* ---------- HUB CARDS ---------- */
+  .hub-section{
+    max-width:1080px;margin:3.5rem auto 0;padding:0 1.5rem;
+  }
+  .hub-title{
+    text-align:center;font-size:clamp(1.6rem,4.5vw,2.3rem);font-weight:800;
+    color:var(--pink-700);margin-bottom:1.6rem;letter-spacing:.5px;
+  }
+  .hub-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:1.4rem;perspective:900px;
+  }
+  .hub-card{
+    display:flex;flex-direction:column;align-items:center;gap:.5rem;
+    text-decoration:none;padding:2rem 1.4rem;border-radius:26px;
+    background:linear-gradient(160deg,var(--pink-50),var(--pink-200));
+    border:2px solid rgba(214,127,153,.25);
+    box-shadow:0 12px 26px rgba(180,150,110,.15);
+    transition:transform .25s, box-shadow .25s;text-align:center;
+  }
+  .hub-card:hover{
+    transform:translateY(-8px) rotateX(5deg) rotateY(-5deg);
+    box-shadow:var(--shadow-3d);
+  }
+  .hub-ico{font-size:2.6rem;filter:drop-shadow(3px 5px 5px rgba(180,150,110,.3));}
+  .hub-name{font-size:1.15rem;font-weight:800;color:var(--pink-600);}
+  .hub-desc{font-size:.9rem;color:#8a7666;line-height:1.5;font-weight:600;}
+  .hub-go{
+    margin-top:.6rem;font-size:.82rem;font-weight:800;color:#fff;
+    padding:.5rem 1.2rem;border-radius:999px;
+    background:linear-gradient(135deg,var(--pink-400),var(--pink-600));
+    box-shadow:0 5px 14px rgba(214,127,153,.35);
+  }
+  .hub-card.hub-soon{
+    opacity:.72;border-style:dashed;border-color:rgba(214,127,153,.35);
+    background:linear-gradient(160deg,var(--pink-100),var(--pink-300));
+  }
+  .hub-soon-badge{
+    margin-top:.6rem;font-size:.78rem;font-weight:800;color:var(--pink-600);
+    padding:.45rem 1.1rem;border-radius:999px;background:rgba(255,255,255,.85);
+    border:1px solid var(--pink-300);letter-spacing:.5px;
+  }
+  @media(max-width:600px){
+    .hub-section{margin-top:2.4rem;}
+    .hub-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="float f1">💗</div>
+<div class="float f2">✨</div>
+<div class="float f3">🎀</div>
+<div class="float f4">🌸</div>
+
+<nav>
+  <div class="logo">Wonygism 💗</div>
+  <div class="nav-links">
+    <a href="#daily">Щоденний факт</a>
+    <a href="#idols">K-pop айдолки</a>
+    <a href="#outfits">Аутфіти</a>
+    <a href="#hairstyles">Зачіски</a>
+    <a href="#skincare">Догляд</a>
+    <a href="#appearances">Появи</a>
+    <a href="questions.html" class="inbox-link">💌 Inbox</a>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <span class="hero-badge">✨ Pink Aesthetic &amp; Idol Diary ✨</span>
+    <h1>Wonygism World 🎀</h1>
+    <p>Щоденне натхнення, образи сценічних принцес, б'юті-ритуали та найяскравіші появи K-pop айдолок.</p>
+  </section>
+
+  <section class="daily-fact" id="daily">
+    <div class="fact-top">
+      <span class="fact-tag">💖 Щоденний факт</span>
+      <span class="fact-date" id="todayDateLabel"></span>
+    </div>
+    <p class="fact-text" id="dailyFactText"></p>
+  </section>
+
+  <section class="section-block" id="idols">
+    <h2 class="section-title">👑 K-pop айдолки</h2>
+    <div class="cards-grid">
+      <article class="card-3d">
+        <div class="card-icon">🐰</div>
+        <h3>Jang Wonyoung (IVE)</h3>
+        <p>Ікона покоління Z, амбасадорка Miu Miu та уособлення позитивного мислення «Lucky Vicky».</p>
+        <span class="pill">Center &amp; Visual</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">🌷</div>
+        <h3>Jisoo (BLACKPINK)</h3>
+        <p>Класична елегантність Dior, витончений вокал та шарм сучасної діви світових подіумів.</p>
+        <span class="pill">Global Icon</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">🦋</div>
+        <h3>Karina (aespa)</h3>
+        <p>Футуристична грація, бездоганна хореографія та магнетична харизма на кожному виступі.</p>
+        <span class="pill">Main Dancer</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block" id="outfits">
+    <h2 class="section-title">👗 Аутфіти</h2>
+    <div class="cards-grid">
+      <article class="card-3d">
+        <div class="card-icon">🩰</div>
+        <h3>Balletcore &amp; Стрічки</h3>
+        <p>Пудрові міні-спідниці, атласні бантики, гетри та кардигани в стилі паризького преппі.</p>
+        <span class="pill">Miu Miu Vibes</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">🧥</div>
+        <h3>Твідові комплекти</h3>
+        <p>Укорочені жакети з перлинними ґудзиками у пастельно-рожевих та молочних відтінках.</p>
+        <span class="pill">Chic &amp; Classic</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">✨</div>
+        <h3>Сценічний гламур</h3>
+        <p>Корсетні сукні зі стразами, мереживні рукавички та акцентні чокери з кристалами.</p>
+        <span class="pill">Stage Look</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block" id="hairstyles">
+    <h2 class="section-title">💇‍♀️ Зачіски</h2>
+    <div class="cards-grid">
+      <article class="card-3d">
+        <div class="card-icon">🎀</div>
+        <h3>Half-Up з бантом</h3>
+        <p>М'які голлівудські хвилі, зібрані на потилиці великим шовковим бантом для лялькового силуету.</p>
+        <span class="pill">Signature Style</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">🫧</div>
+        <h3>Baby Braids</h3>
+        <p>Тонкі кіски біля обличчя, прикрашені міні-шпильками з перлами або блискітками.</p>
+        <span class="pill">Y2K Touch</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">🌙</div>
+        <h3>Високий хвіст</h3>
+        <p>Гладкий високий хвіст з об'ємним прикореневим начосом та підкрученими кінчиками.</p>
+        <span class="pill">Red Carpet</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block" id="skincare">
+    <h2 class="section-title">🧴 Догляд</h2>
+    <div class="cards-grid">
+      <article class="card-3d">
+        <div class="card-icon">💧</div>
+        <h3>Glass Skin зволоження</h3>
+        <p>Багатошаровий тонер з гіалуроновою кислотою, легка есенція та заспокійливий крем-гель.</p>
+        <span class="pill">Dewy Glow</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">🍓</div>
+        <h3>Lip Care &amp; Gloss</h3>
+        <p>Нічна маска для губ з ягодами та глянцевий тінт-блиск для ефекту соковитих губ.</p>
+        <span class="pill">Plump Lips</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">☀️</div>
+        <h3>Щоденний SPF 50+</h3>
+        <p>Невагомий сонцезахисний флюїд без білих слідів для захисту та рівного тону шкіри.</p>
+        <span class="pill">Must-Have</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block" id="appearances">
+    <h2 class="section-title">📸 Появи</h2>
+    <div class="cards-grid">
+      <article class="card-3d">
+        <div class="card-icon">🗼</div>
+        <h3>Paris Fashion Week</h3>
+        <p>Вірусні виходи біля показів у Парижі з ретро-укладками та вінтажними аксесуарами.</p>
+        <span class="pill">Front Row</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">🏆</div>
+        <h3>Music Awards &amp; MC</h3>
+        <p>Блискучі виходи на червоних доріжках та ведення музичних фестивалів у казкових сукнях.</p>
+        <span class="pill">Spotlight</span>
+      </article>
+      <article class="card-3d">
+        <div class="card-icon">✈️</div>
+        <h3>Airport Fashion</h3>
+        <p>Затишні та стильні аеропортні луки: в'язані светри, міні-сумки та сонцезахисні окуляри.</p>
+        <span class="pill">Off-Duty Look</span>
+      </article>
+    </div>
+  </section>
+</main>
+<!-- Hub: cards for entering the other pages -->
+<section class="hub-section" id="explore">
+  <h2 class="hub-title">Досліджуй Wonygism ✨</h2>
+  <div class="hub-grid">
+    <a class="hub-card" href="daily-ritual.html">
+      <div class="hub-ico">🥛</div>
+      <div class="hub-name">Щоденний ритуал</div>
+      <div class="hub-desc">Маленький вонигістський виклик щодня, серія днів і бейджики 🤍</div>
+      <div class="hub-go">Увійти →</div>
+    </a>
+    <a class="hub-card" href="questions.html">
+      <div class="hub-ico">💌</div>
+      <div class="hub-name">Пошта фанатів</div>
+      <div class="hub-desc">Приватна скринька автора — тут збираються всі питання від фанатів</div>
+      <div class="hub-go">Увійти →</div>
+    </a>
+    <a class="hub-card" href="https://wonyshow.r97wm7zd24.workers.dev/" target="_blank" rel="noopener">
+      <div class="hub-ico">💿</div>
+      <div class="hub-name">The Wony Show</div>
+      <div class="hub-desc">Другий сайт — фан-шоу з музикою, фактами та реєстрацією глядачів 🧡</div>
+      <div class="hub-go">Увійти →</div>
+    </a>
+    <a class="hub-card hub-soon">
+      <div class="hub-ico">🗺️</div>
+      <div class="hub-name">World Map</div>
+      <div class="hub-desc">Карта, де фанати позначають, звідки вони — дивись, де живе спільнота 📍</div>
+      <div class="hub-soon-badge">скоро ✨</div>
+    </a>
+    <a class="hub-card hub-soon">
+      <div class="hub-ico">💘</div>
+      <div class="hub-name">Quiz</div>
+      <div class="hub-desc">Вікторина: наскільки ти вонигіст? Отримай свій відсоток і картку результату</div>
+      <div class="hub-soon-badge">скоро ✨</div>
+    </a>
+    <a class="hub-card hub-soon">
+      <div class="hub-ico">🔮</div>
+      <div class="hub-name">Oracle</div>
+      <div class="hub-desc">Магічне вонигістське передбачення на день — запитай і отримай відповідь</div>
+      <div class="hub-soon-badge">скоро ✨</div>
+    </a>
+  </div>
+</section>
+
+
+<!-- Кнопка відкриття стікі-ноута -->
+<button type="button" class="fab-letter" id="toggleNoteBtn" aria-label="Написати питання">💌</button>
+
+<!-- Стікі-ноут з формою -->
+<aside class="sticky-note" id="stickyNote" hidden>
+  <div class="sticky-tape"></div>
+  <div class="sticky-head">
+    <h3>💌 Залиш питання</h3>
+    <button type="button" class="close-note" id="closeNoteBtn" aria-label="Закрити">✕</button>
+  </div>
+  <form class="sticky-form" id="questionForm">
+    <input type="text" id="senderName" placeholder="Твоє ім'я ✨" maxlength="80" required>
+    <textarea id="senderMessage" placeholder="Напиши своє питання або побажання..." maxlength="1000" required></textarea>
+    <button type="submit" class="send-btn" id="sendQuestionBtn">Надіслати 💗</button>
+  </form>
+  <div class="note-status" id="noteStatus" role="status"></div>
+</aside>
+
+<footer>
+  Made with 💗 Wonygism Fan Space
+</footer>
+
+<script>
+  const SUPABASE_URL = "https://wxvxdxgejmanbgqkrcfc.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4dnhkeGdlam1hbmJncWtyY2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODA3NTcsImV4cCI6MjExMjA1Njc1N30.Xoy5EdHeAjEEpjpukjFmOMLpJSQ7XlkstfFya-xExd4";
+
+  const DAILY_FACTS = [
+    "Чан Воньон стала наймолодшою переможницею Produce 48 у свій 14-й день народження.",
+    "Принцип «Lucky Vicky» полягає в тому, щоб знаходити позитивний знак у будь-якій дрібниці дня.",
+    "Для ефекту «скляної шкіри» K-pop візажисти наносять зволожувальний міст між кожним шаром макіяжу.",
+    "Атласні бантики у волоссі стали головним аксесуаром сценічних образів четвертого покоління K-pop.",
+    "Джісу з BLACKPINK відома тим, що завжди носить із собою зволожувальний бальзам для губ та міні-парфуми.",
+    "Перед важливими зйомками айдоли часто роблять 10-хвилинний лімфодренажний масаж обличчя охолодженим ролером.",
+    "Пастельно-рожевий рум'янець під очима («igari blush») візуально робить погляд більш м'яким і сяючим."
+  ];
+
+  // Щоденний факт за датою
+  (function renderDailyFact() {
+    const now = new Date();
+    const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const fact = DAILY_FACTS[dayIndex % DAILY_FACTS.length];
+    document.getElementById("dailyFactText").textContent = fact;
+    document.getElementById("todayDateLabel").textContent = now.toLocaleDateString("uk-UA", {
+      day: "numeric", month: "long", year: "numeric"
+    });
+  })();
+
+  // Ініціалізація клієнта Supabase
+  let client = null;
+  const noteStatus = document.getElementById("noteStatus");
+
+  function setStatus(text, type = "") {
+    noteStatus.textContent = text;
+    noteStatus.className = "note-status" + (type ? " " + type : "");
+  }
+
+  try {
+    if (!window.supabase || !window.supabase.createClient) {
+      setStatus("Не вдалося завантажити бібліотеку Supabase.", "err");
+    } else {
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    }
+  } catch (e) {
+    setStatus("Помилка ініціалізації Supabase: " + e.message, "err");
+  }
+
+  // Відкриття / закриття стікі-ноута
+  const stickyNote = document.getElementById("stickyNote");
+  const toggleNoteBtn = document.getElementById("toggleNoteBtn");
+  const closeNoteBtn = document.getElementById("closeNoteBtn");
+
+  toggleNoteBtn.addEventListener("click", () => {
+    stickyNote.hidden = !stickyNote.hidden;
+    if (!stickyNote.hidden) {
+      document.getElementById("senderName").focus();
+    }
+  });
+
+  closeNoteBtn.addEventListener("click", () => {
+    stickyNote.hidden = true;
+  });
+
+  // Відправка питання в Supabase
+  const questionForm = document.getElementById("questionForm");
+  const sendQuestionBtn = document.getElementById("sendQuestionBtn");
+
+  questionForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!client) {
+      setStatus("Підключення до Supabase не налаштоване.", "err");
+      return;
+    }
+
+    const name = document.getElementById("senderName").value.trim();
+    const message = document.getElementById("senderMessage").value.trim();
+
+    if (!name || !message) {
+      setStatus("Заповніть, будь ласка, ім'я та питання.", "err");
+      return;
+    }
+
+    sendQuestionBtn.disabled = true;
+    setStatus("Надсилаємо листівку...");
+
+    const { error } = await client
+      .from("questions")
+      .insert([{ name, message }]);
+
+    sendQuestionBtn.disabled = false;
+
+    if (error) {
+      setStatus("Помилка відправки: " + error.message, "err");
+      return;
+    }
+
+    questionForm.reset();
+    setStatus("Надіслано! Дякуємо за питання 💗", "ok");
+  });
+</script>
+</body>
+</html>
